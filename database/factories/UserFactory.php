@@ -37,6 +37,13 @@ class UserFactory extends Factory
             ->has(Employee::factory()->state($employeeAttributes));
     }
 
+    public function systemAdmin(array $employeeAttributes = []): static
+    {
+        return $this
+            ->withRoles(Role::SystemAdmin)
+            ->has(Employee::factory()->state($employeeAttributes));
+    }
+
     public function hrHead(array $employeeAttributes = []): static
     {
         return $this

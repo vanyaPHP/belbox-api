@@ -22,16 +22,26 @@ enum Role: string
                 fn (Permission $permission) => $permission->value,
                 Permission::cases(),
             ),
+            self::SystemAdmin => [
+                Permission::ReadLocations->value,
+                Permission::WriteLocations->value,
+                Permission::ReadVehicles->value,
+                Permission::WriteVehicles->value,
+            ],
             self::HrHead => [
                 Permission::ReadEmployees->value,
                 Permission::WriteEmployees->value,
                 Permission::ReadHirings->value,
                 Permission::ApproveHirings->value,
                 Permission::RejectHirings->value,
+                Permission::ReadLocations->value,
+                Permission::ReadVehicles->value,
             ],
             self::HrManager => [
                 Permission::ReadEmployees->value,
                 Permission::WriteEmployees->value,
+                Permission::ReadLocations->value,
+                Permission::ReadVehicles->value,
             ],
             self::Driver => [
                 Permission::ReadEmployees->value,

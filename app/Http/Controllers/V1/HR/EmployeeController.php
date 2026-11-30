@@ -15,13 +15,14 @@ use App\Models\HR\Employee;
 use App\Services\HR\EmployeeService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 final class EmployeeController extends Controller
 {
     public function __construct(private readonly EmployeeService $employeeService) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         $currentUser = auth()->user()->load(['employee']);
         if ($currentUser->hasRoles([Role::SuperAdmin->value, Role::HrHead->value])) {
@@ -32,14 +33,33 @@ final class EmployeeController extends Controller
                     $query->where('status', EmployeeStatus::Hired)
                         ->orWhere('status', EmployeeStatus::Active);
                 });
+
+            $search = $request->query('search');
+            if ($search && $search !== '') {
+                $query->whereHas('user', function (Builder $query) use ($search) {
+                    $query->whereRaw('LOWER(full_name) LIKE ?', ["%$search%"]);
+                });
+            }
         } else if ($currentUser->hasRole(Role::HrManager->value)) {
             $query = Employee::query()
                 ->with(['user.roles'])
+                ->whereNot('user_id', $currentUser->id)
                 ->where(function (Builder $query) use ($currentUser) {
                     $query->where('status', EmployeeStatus::Hired)
                         ->orWhere('status', EmployeeStatus::Active);
-                })
-                ->where('manager_id', $currentUser->employee->id);
+                });
+
+            $showAll = (bool) $request->query('show_all', false);
+            if (! $showAll) {
+                $query->where('manager_id', $currentUser->employee->id);
+            }
+
+            $search = $request->query('search', '');
+            if ($search !== '') {
+                $query->whereHas('user', function (Builder $query) use ($search) {
+                    $query->whereRaw('LOWER(full_name) LIKE ?', ["%$search%"]);
+                });
+            }
         } else {
             $query = $currentUser->employee
                 ->getDownlineQuery()

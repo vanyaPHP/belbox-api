@@ -25,6 +25,18 @@ class DevEnvironmentUsersSeeder extends Seeder
             ])
             ->create();
 
+        User::factory()
+            ->state([
+                'full_name' => 'System Admin',
+                'email' => 'system_admin@belbox.by',
+                'password' => 'password',
+            ])
+            ->systemAdmin([
+                'start_date' => $startDate,
+                'personal_email' => 'personal_system_admin@gmail.com',
+            ])
+            ->create();
+
         $hrHead = User::factory()
             ->state([
                 'full_name' => 'HR Head',

@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models\System;
+
+use App\Enums\System\LocationStatus;
+use App\Enums\System\LocationType;
+use Database\Factories\System\LocationFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property string $id
+ * @property LocationStatus $status
+ * @property LocationType $type
+ * @property int $number
+ * @property string $city
+ * @property string $street
+ * @property int $house_number
+ * @property int|null $housing_number
+ * @property-read Carbon $created_at
+ * @property-read Carbon $updated_at
+ */
+class Location extends Model
+{
+    /** @use HasFactory<LocationFactory> */
+    use HasUuids, HasFactory;
+
+    protected $casts = [
+        'status' => LocationStatus::class,
+        'type' => LocationType::class,
+    ];
+}

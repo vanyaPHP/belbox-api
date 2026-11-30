@@ -70,7 +70,7 @@ class AuthControllerTest extends TestCase
         $response = $this->getJson(route('api.v1.auth.me'));
 
         $response->assertStatus(200);
-        $response->assertJsonFragment([
+        $response->assertJson([
             'user' => [
                 'id' => $user->id,
                 'full_name' => $user->full_name,

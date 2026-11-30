@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             DevEnvironmentUsersSeeder::class,
+            DevEnvironmentLocationsSeeder::class,
+            DevEnvironmentVehiclesSeeder::class,
         ]);
     }
 }

@@ -25,6 +25,28 @@ class EmployeeControllerTest extends TestCaseWithAuthorizedHrManager
         $response->assertJsonCount(4);
     }
 
+    public function test_hr_head_sees_requested_by_query_string(): void
+    {
+        Employee::factory()->count(2)
+            ->withManager($this->currentHrManager)
+            ->create();
+
+        User::factory()
+            ->state([
+                'full_name' => 'Someone unknown',
+            ])
+            ->driver([
+                'manager_id' => $this->currentHrManager->id,
+            ])
+            ->create();
+
+        $response = $this->getJson(route('api.v1.hr.employees.index', [
+            'search' => 'Someon',
+        ]));
+        $response->assertStatus(200);
+        $response->assertJsonCount(1);
+    }
+
     public function test_hr_manager_sees_only_its_own_employees(): void
     {
         Employee::factory()->count(3)
@@ -36,6 +58,43 @@ class EmployeeControllerTest extends TestCaseWithAuthorizedHrManager
         $response = $this->getJson(route('api.v1.hr.employees.index'));
         $response->assertStatus(200);
         $response->assertJsonCount(3);
+    }
+
+    public function test_hr_manager_sees_all_if_flag_passed(): void
+    {
+        Employee::factory()->count(3)
+            ->withManager($this->currentHrManager)
+            ->create();
+
+        Employee::factory()->count(2)->create();
+
+        $response = $this->getJson(route('api.v1.hr.employees.index', [
+            'show_all' => true,
+        ]));
+        $response->assertStatus(200);
+        $response->assertJsonCount(5);
+    }
+
+    public function test_hr_manager_sees_requested_by_query_string(): void
+    {
+        Employee::factory()->count(2)
+            ->withManager($this->currentHrManager)
+            ->create();
+
+        User::factory()
+            ->state([
+                'full_name' => 'Someone unknown',
+            ])
+            ->driver([
+                'manager_id' => $this->currentHrManager->id,
+            ])
+            ->create();
+
+        $response = $this->getJson(route('api.v1.hr.employees.index', [
+            'search' => 'Someon',
+        ]));
+        $response->assertStatus(200);
+        $response->assertJsonCount(1);
     }
 
     public function test_upline_user_sees_only_his_downline_employees(): void

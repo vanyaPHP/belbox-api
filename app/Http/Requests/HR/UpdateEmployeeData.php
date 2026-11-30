@@ -27,6 +27,9 @@ class UpdateEmployeeData extends FormRequest
             'personal_email' => ['nullable', 'email', 'unique:employees,personal_email'],
             'address' => ['nullable', 'string'],
             'iban' => ['nullable', 'string'],
+            'metadata' => ['nullable', 'array'],
+            'metadata.location_id' => ['nullable', 'exists:locations,id'],
+            'metadata.vehicle_id' => ['nullable', 'exists:vehicles,id'],
         ];
     }
 }
