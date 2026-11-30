@@ -37,6 +37,18 @@ class TariffControllerTest extends TestCaseWithAuthorizedSystemAdmin
         $response->assertJsonStructure(['data' => ['*' => self::STRUCTURE], 'meta' => ['total']]);
     }
 
+    public function test_it_orders_list_by_weight_range(): void
+    {
+        Tariff::factory()->state(['min_weight_grams' => 2010, 'max_weight_grams' => 5000])->create();
+        Tariff::factory()->state(['min_weight_grams' => 10, 'max_weight_grams' => 1000])->create();
+        Tariff::factory()->state(['min_weight_grams' => 1010, 'max_weight_grams' => 2000])->create();
+
+        $response = $this->getJson(route('api.v1.system.tariffs.index'));
+
+        $response->assertOk();
+        $this->assertSame([10, 1010, 2010], array_column($response->json('data'), 'min_weight_grams'));
+    }
+
     public function test_it_filters_list_by_business_flag(): void
     {
         Tariff::factory()->count(3)->business()->create();

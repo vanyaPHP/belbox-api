@@ -43,9 +43,10 @@ class TariffController extends Controller
             $query->activeOn($activeOn);
         }
 
-        $query->orderBy('is_business')
+        $query->orderBy('min_weight_grams')
+            ->orderBy('max_weight_grams')
+            ->orderBy('is_business')
             ->orderBy('delivery_type')
-            ->orderBy('min_weight_grams')
             ->orderBy('available_from');
 
         return TariffResource::collection($query->paginate(15));
