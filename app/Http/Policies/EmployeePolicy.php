@@ -19,6 +19,16 @@ final readonly class EmployeePolicy
             || ($currentEmployee && $employee->isInDownlineOf($currentEmployee));
     }
 
+    // Org-tree access: the employee's subordinates are only exposed to someone above them in the head chain.
+    public static function canViewSubordinates(Employee $employee): bool
+    {
+        $currentEmployee = auth()->user()->employee;
+
+        return auth()->user()->hasRoles([Role::SuperAdmin->value, Role::HrHead->value])
+            || ($currentEmployee && $employee->id === $currentEmployee->id)
+            || ($currentEmployee && $employee->isInDownlineOf($currentEmployee));
+    }
+
     public static function canWrite(?Employee $employee = null): bool
     {
         if (! $employee) {

@@ -169,6 +169,37 @@ class EmployeeControllerTest extends TestCaseWithAuthorizedHrManager
         ])->assertJsonValidationErrors(['head_id']);
     }
 
+    public function test_upline_gets_direct_subordinates_with_counts(): void
+    {
+        $upline = User::factory()->driver()->create();
+        $middle = Employee::factory()->withHead($upline->employee)->create();
+        Employee::factory()->withHead($upline->employee)->create(['status' => EmployeeStatus::Pending]);
+        Employee::factory()->count(2)->withHead($middle)->create();
+
+        Sanctum::actingAs($upline);
+
+        $this->getJson(route('api.v1.hr.employees.subordinates', ['id' => $upline->employee->id]))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $middle->id)
+            ->assertJsonPath('data.0.subordinates_count', 2);
+
+        $this->getJson(route('api.v1.hr.employees.subordinates', ['id' => $middle->id]))
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+    }
+
+    public function test_employee_can_not_see_subordinates_outside_its_downline(): void
+    {
+        $upline = User::factory()->driver()->create();
+        $downline = User::factory()->driver(['head_id' => $upline->employee->id])->create();
+
+        Sanctum::actingAs($downline);
+
+        $this->getJson(route('api.v1.hr.employees.subordinates', ['id' => $upline->employee->id]))
+            ->assertForbidden();
+    }
+
     public function test_it_shows_profile_to_its_owner(): void
     {
         $user = User::factory()->driver()->create();

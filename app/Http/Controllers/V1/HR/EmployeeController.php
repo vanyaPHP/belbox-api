@@ -11,6 +11,7 @@ use App\Http\Policies\EmployeePolicy;
 use App\Http\Requests\HR\CreateEmployeeData;
 use App\Http\Requests\HR\UpdateEmployeeData;
 use App\Http\Resources\HR\EmployeeResource;
+use App\Http\Resources\HR\EmployeeTreeNodeResource;
 use App\Models\HR\Employee;
 use App\Services\HR\EmployeeService;
 use Illuminate\Database\Eloquent\Builder;
@@ -84,6 +85,32 @@ final class EmployeeController extends Controller
                 'error' => 'You are not allowed to view this employee.'
             ], 403);
         }
+    }
+
+    public function subordinates(string $id): JsonResponse|AnonymousResourceCollection
+    {
+        $employee = Employee::query()->find($id);
+        if (! $employee) {
+            return response()->json([
+                'error' => 'Employee not found.'
+            ], 404);
+        }
+
+        if (! EmployeePolicy::canViewSubordinates($employee)) {
+            return response()->json([
+                'error' => 'You are not allowed to view subordinates of this employee.'
+            ], 403);
+        }
+
+        $workingStatuses = [EmployeeStatus::Hired, EmployeeStatus::Active];
+        $subordinates = $employee->headedEmployees()
+            ->with(['user.roles'])
+            ->withCount(['headedEmployees' => fn (Builder $query) => $query->whereIn('status', $workingStatuses)])
+            ->whereIn('status', $workingStatuses)
+            ->orderBy('start_date')
+            ->get();
+
+        return EmployeeTreeNodeResource::collection($subordinates);
     }
 
     public function store(CreateEmployeeData $data): JsonResponse

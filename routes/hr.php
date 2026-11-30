@@ -32,6 +32,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
                 ->middleware(['has_permission:' . Permission::ReadEmployees->value])
                 ->name("show");
 
+            Route::get('/{id}/subordinates', 'subordinates')
+                ->middleware(['has_permission:' . Permission::ReadEmployees->value])
+                ->name("subordinates");
+
             Route::post('/', 'store')
                 ->middleware(['has_permission:' . Permission::WriteEmployees->value])
                 ->name("store");
