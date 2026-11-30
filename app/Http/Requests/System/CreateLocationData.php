@@ -19,11 +19,11 @@ class CreateLocationData extends FormRequest
     {
         return [
             'type' => ['required', Rule::enum(LocationType::class)],
-            'number' => ['required', 'integer', 'unique:locations,number'],
-            'city' => ['required', 'string'],
-            'street' => ['required', 'string'],
-            'house_number' => ['required', 'integer'],
-            'housing_number' => ['nullable', 'integer'],
+            'number' => ['required', 'integer', 'between:1,65535', 'unique:locations,number'],
+            'city' => ['required', 'string', 'max:255'],
+            'street' => ['required', 'string', 'max:255'],
+            'house_number' => ['required', 'integer', 'between:1,65535'],
+            'housing_number' => ['nullable', 'integer', 'between:1,255'],
         ];
     }
 }

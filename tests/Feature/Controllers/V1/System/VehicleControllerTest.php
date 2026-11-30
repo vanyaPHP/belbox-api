@@ -15,9 +15,9 @@ class VehicleControllerTest extends TestCaseWithAuthorizedSystemAdmin
 
         $response = $this->getJson(route('api.v1.system.vehicles.index'));
         $response->assertOk();
-        $response->assertJsonCount(10);
+        $response->assertJsonCount(10, 'data');
         $response->assertJsonStructure([
-            '*' => [
+            'data' => ['*' => [
                 'id',
                 'status',
                 'make',
@@ -25,7 +25,7 @@ class VehicleControllerTest extends TestCaseWithAuthorizedSystemAdmin
                 'plate_number',
                 'created_at',
                 'updated_at',
-            ]
+            ]],
         ]);
     }
 
@@ -38,9 +38,9 @@ class VehicleControllerTest extends TestCaseWithAuthorizedSystemAdmin
             'status' => VehicleStatus::Active->value,
         ]));
         $response->assertOk();
-        $response->assertJsonCount(5);
+        $response->assertJsonCount(5, 'data');
         $response->assertJsonStructure([
-            '*' => [
+            'data' => ['*' => [
                 'id',
                 'status',
                 'make',
@@ -48,7 +48,7 @@ class VehicleControllerTest extends TestCaseWithAuthorizedSystemAdmin
                 'plate_number',
                 'created_at',
                 'updated_at',
-            ]
+            ]],
         ]);
     }
 
@@ -63,7 +63,7 @@ class VehicleControllerTest extends TestCaseWithAuthorizedSystemAdmin
             'plate_number' => '0000 AA-0',
         ]));
         $response->assertOk();
-        $response->assertJsonCount(1);
+        $response->assertJsonCount(1, 'data');
     }
 
     public function test_it_show_vehicle_details(): void

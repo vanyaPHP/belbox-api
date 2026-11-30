@@ -16,9 +16,8 @@ use Illuminate\Support\Facades\DB;
 final readonly class EmployeeService
 {
     private const array EMPLOYEE_UPDATE_FIELDS = [
-        'head_id', 'manager_id', 'phone_number',
+        'head_id', 'phone_number',
         'personal_email', 'address', 'iban',
-        'location_id', 'vehicle_id',
     ];
 
     public function store(CreateEmployeeData $data): ?Employee
@@ -49,7 +48,9 @@ final readonly class EmployeeService
                     'metadata' => [],
                 ]);
             });
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            report($e);
+
             return null;
         }
     }
@@ -72,18 +73,28 @@ final readonly class EmployeeService
                     $employee->user->roles()->createMany($newRoles);
                 }
 
+                $validated = $data->validated();
                 $employeeData = [];
                 foreach (self::EMPLOYEE_UPDATE_FIELDS as $field) {
-                    if ($data->input($field) !== null) {
-                        $employeeData[$field] = $data->input($field);
+                    if (($validated[$field] ?? null) !== null) {
+                        $employeeData[$field] = $validated[$field];
                     }
+                }
+
+                if (is_array($validated['metadata'] ?? null)) {
+                    $employeeData['metadata'] = array_merge(
+                        $employee->metadata ?? [],
+                        array_intersect_key($validated['metadata'], array_flip(['location_id', 'vehicle_id'])),
+                    );
                 }
 
                 $employee->update($employeeData);
 
                 return true;
             });
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            report($e);
+
             return false;
         }
     }
@@ -102,7 +113,9 @@ final readonly class EmployeeService
 
                 return true;
             });
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            report($e);
+
             return false;
         }
     }

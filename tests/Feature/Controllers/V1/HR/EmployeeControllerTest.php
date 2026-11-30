@@ -7,6 +7,8 @@ namespace Tests\Feature\Controllers\V1\HR;
 use App\Enums\HR\EmployeeStatus;
 use App\Enums\Identity\Role;
 use App\Models\HR\Employee;
+use App\Models\System\Location;
+use App\Models\System\Vehicle;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCaseWithAuthorizedHrManager;
@@ -22,7 +24,7 @@ class EmployeeControllerTest extends TestCaseWithAuthorizedHrManager
 
         $response = $this->getJson(route('api.v1.hr.employees.index'));
         $response->assertStatus(200);
-        $response->assertJsonCount(4);
+        $response->assertJsonCount(4, 'data');
     }
 
     public function test_hr_head_sees_requested_by_query_string(): void
@@ -44,7 +46,7 @@ class EmployeeControllerTest extends TestCaseWithAuthorizedHrManager
             'search' => 'Someon',
         ]));
         $response->assertStatus(200);
-        $response->assertJsonCount(1);
+        $response->assertJsonCount(1, 'data');
     }
 
     public function test_hr_manager_sees_only_its_own_employees(): void
@@ -57,7 +59,7 @@ class EmployeeControllerTest extends TestCaseWithAuthorizedHrManager
 
         $response = $this->getJson(route('api.v1.hr.employees.index'));
         $response->assertStatus(200);
-        $response->assertJsonCount(3);
+        $response->assertJsonCount(3, 'data');
     }
 
     public function test_hr_manager_sees_all_if_flag_passed(): void
@@ -72,7 +74,7 @@ class EmployeeControllerTest extends TestCaseWithAuthorizedHrManager
             'show_all' => true,
         ]));
         $response->assertStatus(200);
-        $response->assertJsonCount(5);
+        $response->assertJsonCount(5, 'data');
     }
 
     public function test_hr_manager_sees_requested_by_query_string(): void
@@ -94,7 +96,7 @@ class EmployeeControllerTest extends TestCaseWithAuthorizedHrManager
             'search' => 'Someon',
         ]));
         $response->assertStatus(200);
-        $response->assertJsonCount(1);
+        $response->assertJsonCount(1, 'data');
     }
 
     public function test_upline_user_sees_only_his_downline_employees(): void
@@ -110,7 +112,7 @@ class EmployeeControllerTest extends TestCaseWithAuthorizedHrManager
         Sanctum::actingAs($driverWithDownline);
         $response = $this->getJson(route('api.v1.hr.employees.index'));
         $response->assertStatus(200);
-        $response->assertJsonCount(3);
+        $response->assertJsonCount(3, 'data');
     }
 
     public function test_it_shows_profile_to_its_owner(): void
@@ -197,6 +199,88 @@ class EmployeeControllerTest extends TestCaseWithAuthorizedHrManager
             'user_id' => $employee->user->id,
             'role' => Role::Driver,
         ]);
+    }
+
+    public function test_hr_manager_can_not_grant_super_admin_role(): void
+    {
+        $response = $this->postJson(route('api.v1.hr.employees.store'), [
+            'full_name' => 'Sneaky Admin',
+            'email' => 'sneaky@example.com',
+            'password' => 'password',
+            'roles' => [Role::SuperAdmin->value],
+            'start_date' => now()->format('Y-m-d'),
+            'phone_number' => '+375291112233',
+            'personal_email' => 'sneaky_personal@example.com',
+            'birth_date' => now()->subYears(30)->format('Y-m-d'),
+            'address' => 'Minsk, Nemiga 5',
+            'iban' => 'BY01ALFA33344445555577777788',
+        ]);
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['roles.0']);
+        $this->assertDatabaseMissing('users', ['email' => 'sneaky@example.com']);
+    }
+
+    public function test_it_updates_employee_metadata_and_keeps_own_personal_email(): void
+    {
+        $employee = User::factory()
+            ->driver(['manager_id' => $this->currentHrManager->id])
+            ->create()
+            ->employee;
+        $location = Location::factory()->create();
+        $vehicle = Vehicle::factory()->create();
+
+        $response = $this->putJson(route('api.v1.hr.employees.update', [
+            'id' => $employee->id,
+        ]), [
+            'personal_email' => $employee->personal_email,
+            'metadata' => [
+                'location_id' => $location->id,
+                'vehicle_id' => $vehicle->id,
+            ],
+        ]);
+
+        $response->assertNoContent();
+        $this->assertSame(
+            ['location_id' => $location->id, 'vehicle_id' => $vehicle->id],
+            $employee->fresh()->metadata,
+        );
+
+        $this->putJson(route('api.v1.hr.employees.update', ['id' => $employee->id]), [
+            'metadata' => ['vehicle_id' => null],
+        ])->assertNoContent();
+        $this->assertSame(
+            ['location_id' => $location->id, 'vehicle_id' => null],
+            $employee->fresh()->metadata,
+        );
+    }
+
+    public function test_it_stores_phone_in_canonical_format_and_detects_duplicates(): void
+    {
+        $data = [
+            'full_name' => 'Phone Format',
+            'email' => 'phone_format@example.com',
+            'password' => 'password',
+            'roles' => ['driver'],
+            'start_date' => now()->format('Y-m-d'),
+            'phone_number' => '8 (029) 111-22-44',
+            'personal_email' => 'phone_format_personal@example.com',
+            'birth_date' => now()->subYears(30)->format('Y-m-d'),
+            'address' => 'Minsk, Nemiga 6',
+            'iban' => 'BY01ALFA33344445555577777711',
+        ];
+
+        $this->postJson(route('api.v1.hr.employees.store'), $data)
+            ->assertCreated()
+            ->assertJsonFragment(['phone_number' => '+375291112244']);
+
+        $this->postJson(route('api.v1.hr.employees.store'), [
+            ...$data,
+            'email' => 'phone_format_2@example.com',
+            'personal_email' => 'phone_format_personal_2@example.com',
+            'iban' => 'BY01ALFA33344445555577777712',
+            'phone_number' => '+375 29 111 22 44',
+        ])->assertJsonValidationErrors(['phone_number']);
     }
 
     public function test_it_fires_employee(): void

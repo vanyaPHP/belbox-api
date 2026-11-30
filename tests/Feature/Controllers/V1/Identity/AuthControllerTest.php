@@ -37,9 +37,9 @@ class AuthControllerTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response->assertStatus(404);
+        $response->assertStatus(422);
         $response->assertJsonFragment([
-            'error' => 'User not found.',
+            'error' => 'Invalid credentials.',
         ]);
     }
 
@@ -56,7 +56,7 @@ class AuthControllerTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertJsonFragment([
-            'error' => 'Wrong password.',
+            'error' => 'Invalid credentials.',
         ]);
     }
 

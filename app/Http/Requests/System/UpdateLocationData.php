@@ -21,11 +21,11 @@ class UpdateLocationData extends FormRequest
         return [
             'status' => ['nullable', Rule::enum(LocationStatus::class)],
             'type' => ['nullable', Rule::enum(LocationType::class)],
-            'number' => ['nullable', 'integer', 'unique:locations,number'],
-            'city' => ['nullable', 'string'],
-            'street' => ['nullable', 'string'],
-            'house_number' => ['nullable', 'integer'],
-            'housing_number' => ['nullable', 'integer'],
+            'number' => ['nullable', 'integer', 'between:1,65535', Rule::unique('locations', 'number')->ignore($this->route('id'))],
+            'city' => ['nullable', 'string', 'max:255'],
+            'street' => ['nullable', 'string', 'max:255'],
+            'house_number' => ['nullable', 'integer', 'between:1,65535'],
+            'housing_number' => ['nullable', 'integer', 'between:1,255'],
         ];
     }
 }

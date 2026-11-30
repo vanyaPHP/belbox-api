@@ -20,15 +20,9 @@ class AuthController extends Controller
         ]);
 
         $user = User::query()->where('email', $request->input('email'))->first();
-        if (! $user) {
+        if (! $user || ! Hash::check($request->input('password'), $user->password)) {
             return response()->json([
-                'error' => 'User not found.',
-            ], 404);
-        }
-
-        if (! Hash::check($request->input('password'), $user->password)) {
-            return response()->json([
-                'error' => 'Wrong password.',
+                'error' => 'Invalid credentials.',
             ], 422);
         }
 

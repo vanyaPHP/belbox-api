@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums\Identity;
 
+use App\Models\User;
+
 enum Role: string
 {
     case SuperAdmin = 'super_admin';
@@ -14,6 +16,22 @@ enum Role: string
     case Driver = 'driver';
     case BusinessCustomer = 'business_customer';
     case Customer = 'customer';
+
+    /**
+     * @return array<Role>
+     */
+    public static function assignableBy(?User $user): array
+    {
+        $excluded = [self::BusinessCustomer, self::Customer];
+        if (! $user?->hasRole(self::SuperAdmin->value)) {
+            $excluded[] = self::SuperAdmin;
+        }
+
+        return array_values(array_filter(
+            self::cases(),
+            fn (self $role): bool => ! in_array($role, $excluded, true),
+        ));
+    }
 
     public function permissions(): array
     {

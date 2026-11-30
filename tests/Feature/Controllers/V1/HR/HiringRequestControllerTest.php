@@ -27,7 +27,7 @@ class HiringRequestControllerTest extends TestCaseWithAuthorizeHrHead
 
         $response = $this->getJson(route('api.v1.hr.hiring-requests.index'));
         $response->assertStatus(200);
-        $response->assertJsonCount(3);
+        $response->assertJsonCount(3, 'data');
     }
 
     public function test_it_approves_hiring_request(): void

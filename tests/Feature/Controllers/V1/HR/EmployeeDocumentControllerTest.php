@@ -16,7 +16,7 @@ class EmployeeDocumentControllerTest extends TestCaseWithAuthorizedHrManager
     public function setUp(): void
     {
         parent::setUp();
-        Storage::fake('public');
+        Storage::fake(EmployeeDocument::DISK);
     }
 
 
@@ -26,7 +26,7 @@ class EmployeeDocumentControllerTest extends TestCaseWithAuthorizedHrManager
             ->withManager($this->currentHrManager)
             ->create();
         $fakeFile = UploadedFile::fake()->create('passport.pdf', 100, 'application/pdf');
-        $path = $fakeFile->store("employee-documents/$employee->id", 'public');
+        $path = $fakeFile->store("employee-documents/$employee->id", EmployeeDocument::DISK);
 
         $fakeDocument = EmployeeDocument::factory()->create([
             'employee_id' => $employee->id,
@@ -60,7 +60,7 @@ class EmployeeDocumentControllerTest extends TestCaseWithAuthorizedHrManager
         ]);
         $response->assertStatus(201);
         $expectedPath = "employee-documents/$employee->id/{$fakeFile->hashName()}";
-        Storage::disk('public')->assertExists($expectedPath);
+        Storage::disk(EmployeeDocument::DISK)->assertExists($expectedPath);
         $this->assertDatabaseHas('employee_documents', [
             'employee_id' => $employee->id,
             'document_type' => $documentType,
@@ -74,7 +74,7 @@ class EmployeeDocumentControllerTest extends TestCaseWithAuthorizedHrManager
             ->withManager($this->currentHrManager)
             ->create();
         $fakeFile = UploadedFile::fake()->create('passport.pdf', 100, 'application/pdf');
-        $path = $fakeFile->store("employee-documents/$employee->id", 'public');
+        $path = $fakeFile->store("employee-documents/$employee->id", EmployeeDocument::DISK);
 
         $fakeDocument = EmployeeDocument::factory()->create([
             'employee_id' => $employee->id,
@@ -98,7 +98,7 @@ class EmployeeDocumentControllerTest extends TestCaseWithAuthorizedHrManager
             ->withManager($this->currentHrManager)
             ->create();
         $fakeFile = UploadedFile::fake()->create('passport.pdf', 100, 'application/pdf');
-        $path = $fakeFile->store("employee-documents/$employee->id", 'public');
+        $path = $fakeFile->store("employee-documents/$employee->id", EmployeeDocument::DISK);
 
         $fakeDocument = EmployeeDocument::factory()->create([
             'employee_id' => $employee->id,
@@ -114,7 +114,7 @@ class EmployeeDocumentControllerTest extends TestCaseWithAuthorizedHrManager
 
         $response->assertNoContent();
 
-        Storage::disk('public')->assertMissing($path);
+        Storage::disk(EmployeeDocument::DISK)->assertMissing($path);
         $this->assertDatabaseMissing('employee_documents', [
             'id' => $fakeDocument->id,
             'deleted_at' => null,

@@ -17,7 +17,7 @@ final class HiringRequestController extends Controller
     {
         $hiringRequests = Employee::query()
             ->where('status', EmployeeStatus::Pending)
-            ->with(['user'])
+            ->with(['user.roles'])
             ->paginate(15);
 
         return EmployeeResource::collection($hiringRequests);

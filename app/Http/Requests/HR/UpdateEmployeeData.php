@@ -16,17 +16,32 @@ class UpdateEmployeeData extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $phone = BelarusianMobilePhone::normalize($this->input('phone_number'));
+        if ($phone !== null) {
+            $this->merge(['phone_number' => $phone]);
+        }
+    }
+
     public function rules(): array
     {
+        $employeeId = $this->route('id');
+
         return [
-            'head_id' => ['nullable', 'exists:employees,id'],
-            'full_name' => ['nullable', 'string'],
-            'roles' => ['nullable', 'array'],
-            'roles.*' => ['nullable', 'string', Rule::enum(Role::class)],
-            'phone_number' => ['nullable', 'string', new BelarusianMobilePhone()],
-            'personal_email' => ['nullable', 'email', 'unique:employees,personal_email'],
-            'address' => ['nullable', 'string'],
-            'iban' => ['nullable', 'string'],
+            'head_id' => ['nullable', 'exists:employees,id', Rule::notIn([$employeeId])],
+            'full_name' => ['nullable', 'string', 'max:255'],
+            'roles' => ['nullable', 'array', 'min:1'],
+            'roles.*' => ['required', 'string', Rule::enum(Role::class)->only(Role::assignableBy($this->user()))],
+            'phone_number' => [
+                'nullable',
+                'string',
+                new BelarusianMobilePhone(),
+                Rule::unique('employees', 'phone_number')->ignore($employeeId),
+            ],
+            'personal_email' => ['nullable', 'email', Rule::unique('employees', 'personal_email')->ignore($employeeId)],
+            'address' => ['nullable', 'string', 'max:255'],
+            'iban' => ['nullable', 'string', 'max:28', Rule::unique('employees', 'iban')->ignore($employeeId)],
             'metadata' => ['nullable', 'array'],
             'metadata.location_id' => ['nullable', 'exists:locations,id'],
             'metadata.vehicle_id' => ['nullable', 'exists:vehicles,id'],

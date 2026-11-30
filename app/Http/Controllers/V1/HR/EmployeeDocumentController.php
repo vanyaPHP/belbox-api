@@ -53,7 +53,7 @@ class EmployeeDocumentController extends Controller
         }
 
         $file = $data->file('file');
-        $path = $file->store("employee-documents/$id", 'public');
+        $path = $file->store("employee-documents/$id", EmployeeDocument::DISK);
 
         $document = $employee->documents()->create([
             'document_type' => DocumentType::from($data->input('document_type')),
@@ -86,7 +86,7 @@ class EmployeeDocumentController extends Controller
             ], 404);
         }
 
-        return Storage::disk('public')->download($document->path);
+        return Storage::disk(EmployeeDocument::DISK)->download($document->path);
     }
 
     public function destroy(string $id, string $documentId): Response|JsonResponse
@@ -112,7 +112,7 @@ class EmployeeDocumentController extends Controller
             ], 404);
         }
 
-        Storage::disk('public')->delete($document->path);
+        Storage::disk(EmployeeDocument::DISK)->delete($document->path);
         $document->delete();
 
         return response()->noContent();

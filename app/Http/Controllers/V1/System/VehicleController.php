@@ -27,7 +27,7 @@ class VehicleController extends Controller
             $query->where('status', $vehicleStatus);
         }
 
-        $plateNumber = $request->query('plate_number', '');
+        $plateNumber = mb_strtolower(trim((string) $request->query('plate_number', '')));
         if ($plateNumber !== '') {
             $query->whereRaw('LOWER(plate_number) LIKE ?', ["%$plateNumber%"]);
         }

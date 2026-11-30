@@ -16,9 +16,9 @@ class LocationControllerTest extends TestCaseWithAuthorizedSystemAdmin
 
         $response = $this->getJson(route('api.v1.system.locations.index'));
         $response->assertOk();
-        $response->assertJsonCount(10);
+        $response->assertJsonCount(10, 'data');
         $response->assertJsonStructure([
-            '*' => [
+            'data' => ['*' => [
                 'id',
                 'status',
                 'type',
@@ -29,7 +29,7 @@ class LocationControllerTest extends TestCaseWithAuthorizedSystemAdmin
                 'housing_number',
                 'created_at',
                 'updated_at',
-            ]
+            ]],
         ]);
     }
 
@@ -42,9 +42,9 @@ class LocationControllerTest extends TestCaseWithAuthorizedSystemAdmin
             'status' => LocationStatus::Active->value,
         ]));
         $response->assertOk();
-        $response->assertJsonCount(5);
+        $response->assertJsonCount(5, 'data');
         $response->assertJsonStructure([
-            '*' => [
+            'data' => ['*' => [
                 'id',
                 'status',
                 'type',
@@ -55,7 +55,7 @@ class LocationControllerTest extends TestCaseWithAuthorizedSystemAdmin
                 'housing_number',
                 'created_at',
                 'updated_at',
-            ]
+            ]],
         ]);
     }
 
@@ -68,9 +68,9 @@ class LocationControllerTest extends TestCaseWithAuthorizedSystemAdmin
             'type' => LocationType::PostalPoint->value,
         ]));
         $response->assertOk();
-        $response->assertJsonCount(5);
+        $response->assertJsonCount(5, 'data');
         $response->assertJsonStructure([
-            '*' => [
+            'data' => ['*' => [
                 'id',
                 'status',
                 'type',
@@ -81,7 +81,7 @@ class LocationControllerTest extends TestCaseWithAuthorizedSystemAdmin
                 'housing_number',
                 'created_at',
                 'updated_at',
-            ]
+            ]],
         ]);
     }
 
@@ -96,9 +96,9 @@ class LocationControllerTest extends TestCaseWithAuthorizedSystemAdmin
             'number' => 123,
         ]));
         $response->assertOk();
-        $response->assertJsonCount(1);
+        $response->assertJsonCount(1, 'data');
         $response->assertJsonStructure([
-            '*' => [
+            'data' => ['*' => [
                 'id',
                 'status',
                 'type',
@@ -109,7 +109,7 @@ class LocationControllerTest extends TestCaseWithAuthorizedSystemAdmin
                 'housing_number',
                 'created_at',
                 'updated_at',
-            ]
+            ]],
         ]);
     }
 
@@ -165,6 +165,21 @@ class LocationControllerTest extends TestCaseWithAuthorizedSystemAdmin
         $this->assertDatabaseHas('locations', [
             'id' => $location->id,
             'status' => LocationStatus::Active->value,
+        ]);
+    }
+
+    public function test_it_updates_location_keeping_its_own_number(): void
+    {
+        $location = Location::factory()->create();
+
+        $response = $this->putJson(route('api.v1.system.locations.update', ['id' => $location->id]), [
+            'number' => $location->number,
+            'status' => LocationStatus::Closed->value,
+        ]);
+        $response->assertNoContent();
+        $this->assertDatabaseHas('locations', [
+            'id' => $location->id,
+            'status' => LocationStatus::Closed->value,
         ]);
     }
 

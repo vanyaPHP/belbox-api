@@ -18,9 +18,9 @@ class UpdateVehicleData extends FormRequest
     public function rules(): array
     {
         return [
-            'make' => ['nullable', 'string'],
-            'model' => ['nullable', 'string'],
-            'plate_number' => ['nullable', 'string'],
+            'make' => ['nullable', 'string', 'max:255'],
+            'model' => ['nullable', 'string', 'max:255'],
+            'plate_number' => ['nullable', 'string', 'max:255', Rule::unique('vehicles', 'plate_number')->ignore($this->route('id'))],
             'status' => ['nullable', Rule::enum(VehicleStatus::class)],
         ];
     }

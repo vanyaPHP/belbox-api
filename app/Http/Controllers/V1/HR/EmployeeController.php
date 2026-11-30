@@ -35,8 +35,8 @@ final class EmployeeController extends Controller
                         ->orWhere('status', EmployeeStatus::Active);
                 });
 
-            $search = $request->query('search');
-            if ($search && $search !== '') {
+            $search = mb_strtolower(trim((string) $request->query('search', '')));
+            if ($search !== '') {
                 $query->whereHas('user', function (Builder $query) use ($search) {
                     $query->whereRaw('LOWER(full_name) LIKE ?', ["%$search%"]);
                 });
@@ -50,12 +50,12 @@ final class EmployeeController extends Controller
                         ->orWhere('status', EmployeeStatus::Active);
                 });
 
-            $showAll = (bool) $request->query('show_all', false);
+            $showAll = $request->boolean('show_all');
             if (! $showAll) {
                 $query->where('manager_id', $currentUser->employee->id);
             }
 
-            $search = $request->query('search', '');
+            $search = mb_strtolower(trim((string) $request->query('search', '')));
             if ($search !== '') {
                 $query->whereHas('user', function (Builder $query) use ($search) {
                     $query->whereRaw('LOWER(full_name) LIKE ?', ["%$search%"]);

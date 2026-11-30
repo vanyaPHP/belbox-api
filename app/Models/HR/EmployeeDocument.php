@@ -27,6 +27,8 @@ class EmployeeDocument extends Model
     /** @use HasFactory<EmployeeDocumentFactory> */
     use HasUuids, HasFactory;
 
+    public const string DISK = 'local';
+
     protected $casts = [
         'document_type' => DocumentType::class,
     ];
