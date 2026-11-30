@@ -114,27 +114,32 @@ class PackageTariffControllerTest extends TestCaseWithAuthorizedSystemAdmin
         $this->assertDatabaseHas('package_tariffs', ['name' => 'Коробка', 'subtitle' => 'M (до 10 кг)']);
     }
 
-    public function test_it_rejects_duplicate_package_tariff(): void
+    public function test_it_rejects_overlapping_package_tariff(): void
     {
-        PackageTariff::factory()->nonBusiness()->state(['name' => 'Коробка', 'subtitle' => 'S'])->create();
+        PackageTariff::factory()->nonBusiness()->state([
+            'name' => 'Коробка',
+            'subtitle' => 'S',
+            'available_from' => '2026-01-01',
+            'available_to' => '2026-12-31',
+        ])->create();
 
-        $this->postJson(route('api.v1.system.package-tariffs.store'), [
+        $payload = [
             'is_business' => false,
             'name' => 'Коробка',
             'subtitle' => 'S',
             'price_cops' => 100,
-            'available_from' => '2026-01-01',
-            'available_to' => '2026-12-31',
-        ])->assertJsonValidationErrors(['subtitle']);
+            'available_from' => '2026-12-31',
+            'available_to' => '2027-12-31',
+        ];
 
-        $this->postJson(route('api.v1.system.package-tariffs.store'), [
-            'is_business' => true,
-            'name' => 'Коробка',
-            'subtitle' => 'S',
-            'price_cops' => 100,
-            'available_from' => '2026-01-01',
-            'available_to' => '2026-12-31',
-        ])->assertCreated();
+        $this->postJson(route('api.v1.system.package-tariffs.store'), $payload)
+            ->assertJsonValidationErrors(['available_from']);
+
+        $this->postJson(route('api.v1.system.package-tariffs.store'), [...$payload, 'is_business' => true])
+            ->assertCreated();
+
+        $this->postJson(route('api.v1.system.package-tariffs.store'), [...$payload, 'available_from' => '2027-01-01'])
+            ->assertCreated();
     }
 
     public function test_it_updates_package_tariff(): void
@@ -153,14 +158,19 @@ class PackageTariffControllerTest extends TestCaseWithAuthorizedSystemAdmin
         ]);
     }
 
-    public function test_it_rejects_update_that_duplicates_another_package_tariff(): void
+    public function test_it_rejects_update_that_overlaps_another_package_tariff(): void
     {
-        PackageTariff::factory()->nonBusiness()->state(['name' => 'Коробка', 'subtitle' => 'S'])->create();
-        $other = PackageTariff::factory()->nonBusiness()->state(['name' => 'Пакет', 'subtitle' => 'S'])->create();
+        $period = ['available_from' => '2026-01-01', 'available_to' => '2026-12-31'];
+        PackageTariff::factory()->nonBusiness()->state(['name' => 'Коробка', 'subtitle' => 'S', ...$period])->create();
+        $other = PackageTariff::factory()->nonBusiness()->state(['name' => 'Пакет', 'subtitle' => 'S', ...$period])->create();
 
         $this->putJson(route('api.v1.system.package-tariffs.update', ['id' => $other->id]), [
             'name' => 'Коробка',
-        ])->assertJsonValidationErrors(['subtitle']);
+        ])->assertJsonValidationErrors(['available_from']);
+
+        $this->putJson(route('api.v1.system.package-tariffs.update', ['id' => $other->id]), [
+            'price_cops' => 555,
+        ])->assertNoContent();
     }
 
     public function test_it_validates_period_against_stored_values(): void

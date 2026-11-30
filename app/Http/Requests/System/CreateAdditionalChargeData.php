@@ -6,11 +6,16 @@ namespace App\Http\Requests\System;
 
 use App\Enums\CalculationType;
 use App\Enums\DeliveryType;
+use App\Http\Requests\Concerns\ChecksPeriodOverlap;
+use App\Models\System\AdditionalCharge;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class CreateAdditionalChargeData extends FormRequest
 {
+    use ChecksPeriodOverlap;
+
     public function authorize(): bool
     {
         return true;
@@ -40,6 +45,21 @@ class CreateAdditionalChargeData extends FormRequest
             ],
             'available_from' => ['required', 'date', 'date_format:Y-m-d'],
             'available_to' => ['required', 'date', 'date_format:Y-m-d', 'after:available_from'],
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            fn (Validator $validator) => $this->failIfPeriodOverlaps(
+                $validator,
+                AdditionalCharge::query()
+                    ->where('is_business', $this->boolean('is_business'))
+                    ->where('name', $this->input('name'))
+                    ->competingForDeliveryType($this->input('delivery_type')),
+                $this->input('available_from'),
+                $this->input('available_to'),
+            ),
         ];
     }
 }

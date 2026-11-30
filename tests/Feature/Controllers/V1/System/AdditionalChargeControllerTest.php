@@ -219,6 +219,53 @@ class AdditionalChargeControllerTest extends TestCaseWithAuthorizedSystemAdmin
         ])->assertJsonValidationErrors(['available_to']);
     }
 
+    public function test_it_rejects_overlapping_charge(): void
+    {
+        AdditionalCharge::factory()->nonBusiness()->fixed()->state([
+            'name' => 'Громоздкая посылка',
+            'delivery_type' => DeliveryType::PointPoint,
+            'percentage_value' => null,
+            'price_cops' => 240,
+            'available_from' => '2026-01-01',
+            'available_to' => '2026-12-31',
+        ])->create();
+
+        $payload = [
+            'is_business' => false,
+            'name' => 'Громоздкая посылка',
+            'calculation_type' => CalculationType::Fixed->value,
+            'delivery_type' => DeliveryType::PointPoint->value,
+            'price_cops' => 300,
+            'available_from' => '2026-12-01',
+            'available_to' => '2027-12-31',
+        ];
+
+        $this->postJson(route('api.v1.system.additional-charges.store'), $payload)
+            ->assertJsonValidationErrors(['available_from']);
+
+        // No delivery type means "any", so it competes with the point_point charge.
+        $this->postJson(route('api.v1.system.additional-charges.store'), [...$payload, 'delivery_type' => null])
+            ->assertJsonValidationErrors(['available_from']);
+
+        $this->postJson(route('api.v1.system.additional-charges.store'), [...$payload, 'delivery_type' => DeliveryType::PointDoor->value])
+            ->assertCreated();
+        $this->postJson(route('api.v1.system.additional-charges.store'), [...$payload, 'available_from' => '2027-01-01'])
+            ->assertCreated();
+    }
+
+    public function test_it_rejects_update_that_creates_overlap(): void
+    {
+        $period = ['available_from' => '2026-01-01', 'available_to' => '2026-12-31'];
+        AdditionalCharge::factory()->nonBusiness()->state(['name' => 'Хрупкое', 'delivery_type' => null, ...$period])->create();
+        $other = AdditionalCharge::factory()->nonBusiness()->state(['name' => 'Опись', 'delivery_type' => null, ...$period])->create();
+
+        $this->putJson(route('api.v1.system.additional-charges.update', ['id' => $other->id]), ['name' => 'Хрупкое'])
+            ->assertJsonValidationErrors(['available_from']);
+
+        $this->putJson(route('api.v1.system.additional-charges.update', ['id' => $other->id]), ['name' => 'Опись вложения'])
+            ->assertNoContent();
+    }
+
     public function test_it_deletes_additional_charge(): void
     {
         $charge = AdditionalCharge::factory()->create();

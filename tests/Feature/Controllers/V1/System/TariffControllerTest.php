@@ -191,6 +191,51 @@ class TariffControllerTest extends TestCaseWithAuthorizedSystemAdmin
         ])->assertJsonValidationErrors(['max_weight_grams', 'available_to']);
     }
 
+    public function test_it_rejects_overlapping_tariff(): void
+    {
+        Tariff::factory()->nonBusiness()->pointPoint()->state([
+            'min_weight_grams' => 10,
+            'max_weight_grams' => 1000,
+            'available_from' => '2026-01-01',
+            'available_to' => '2026-12-31',
+        ])->create();
+
+        $payload = [
+            'is_business' => false,
+            'min_weight_grams' => 500,
+            'max_weight_grams' => 2000,
+            'price_cops' => 700,
+            'delivery_type' => DeliveryType::PointPoint->value,
+            'available_from' => '2026-06-01',
+            'available_to' => '2027-05-31',
+        ];
+
+        $this->postJson(route('api.v1.system.tariffs.store'), $payload)
+            ->assertJsonValidationErrors(['available_from']);
+
+        $this->postJson(route('api.v1.system.tariffs.store'), [...$payload, 'min_weight_grams' => 1010])
+            ->assertCreated();
+        $this->postJson(route('api.v1.system.tariffs.store'), [...$payload, 'min_weight_grams' => 10, 'max_weight_grams' => 1000, 'available_from' => '2027-01-01'])
+            ->assertCreated();
+        $this->postJson(route('api.v1.system.tariffs.store'), [...$payload, 'delivery_type' => DeliveryType::PointDoor->value])
+            ->assertCreated();
+        $this->postJson(route('api.v1.system.tariffs.store'), [...$payload, 'is_business' => true])
+            ->assertCreated();
+    }
+
+    public function test_it_rejects_update_that_creates_overlap(): void
+    {
+        $period = ['available_from' => '2026-01-01', 'available_to' => '2026-12-31'];
+        Tariff::factory()->nonBusiness()->pointPoint()->state(['min_weight_grams' => 10, 'max_weight_grams' => 1000, ...$period])->create();
+        $heavier = Tariff::factory()->nonBusiness()->pointPoint()->state(['min_weight_grams' => 1010, 'max_weight_grams' => 2000, ...$period])->create();
+
+        $this->putJson(route('api.v1.system.tariffs.update', ['id' => $heavier->id]), ['min_weight_grams' => 900])
+            ->assertJsonValidationErrors(['available_from']);
+
+        $this->putJson(route('api.v1.system.tariffs.update', ['id' => $heavier->id]), ['price_cops' => 1234])
+            ->assertNoContent();
+    }
+
     public function test_it_deletes_tariff(): void
     {
         $tariff = Tariff::factory()->create();

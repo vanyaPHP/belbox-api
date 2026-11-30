@@ -32,19 +32,9 @@ class PackageTariffController extends Controller
             });
         }
 
-        $availableFrom = $request->date('available_from');
-        if ($availableFrom !== null) {
-            $query->where('available_from', '>=', $availableFrom);
-        }
-
-        $availableTo = $request->date('available_to');
-        if ($availableTo !== null) {
-            $query->where('available_to', '<=', $availableTo);
-        }
-
         $activeOn = $request->date('active_on');
         if ($activeOn !== null) {
-            $query->whereDate('available_from', '<=', $activeOn)->whereDate('available_to', '>=', $activeOn);
+            $query->activeOn($activeOn);
         }
 
         $query->orderBy('is_business')->orderBy('name')->orderBy('price_cops');

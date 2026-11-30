@@ -1,4 +1,5 @@
 {
     "The :attribute must be a valid Belarusian mobile phone number.": "Поле :attribute должно быть белорусским мобильным номером.",
-    "The selected head is a subordinate of this employee.": "Нельзя назначить руководителем подчинённого этого сотрудника."
+    "The selected head is a subordinate of this employee.": "Нельзя назначить руководителем подчинённого этого сотрудника.",
+    "The period overlaps with an existing record valid from :from to :to.": "Период пересекается с уже существующей записью на тех же условиях (действует с :from по :to)."
 }

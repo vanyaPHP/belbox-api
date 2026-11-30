@@ -252,7 +252,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
             ->create();
 
         AdditionalCharge::factory()
-            ->nonBusiness()
+            ->business()
             ->state([
                 'name' => 'Хранение регистрируемого почтового отправления (в т.ч. поступившего на возврат отправителю) свыше 7 календарных дней',
                 'calculation_type' => CalculationType::Fixed,

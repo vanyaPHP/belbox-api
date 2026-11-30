@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\System;
 
 use App\Enums\DeliveryType;
+use App\Models\Concerns\HasAvailabilityPeriod;
 use Database\Factories\System\TariffFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
 class Tariff extends Model
 {
     /** @use HasFactory<TariffFactory> */
-    use HasUuids, HasFactory;
+    use HasUuids, HasFactory, HasAvailabilityPeriod;
 
     protected $casts = [
         'is_business' => 'bool',

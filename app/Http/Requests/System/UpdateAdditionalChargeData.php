@@ -6,12 +6,16 @@ namespace App\Http\Requests\System;
 
 use App\Enums\CalculationType;
 use App\Enums\DeliveryType;
+use App\Http\Requests\Concerns\ChecksPeriodOverlap;
 use App\Models\System\AdditionalCharge;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateAdditionalChargeData extends FormRequest
 {
+    use ChecksPeriodOverlap;
+
     public function authorize(): bool
     {
         return true;
@@ -19,7 +23,7 @@ class UpdateAdditionalChargeData extends FormRequest
 
     public function rules(): array
     {
-        $charge = AdditionalCharge::query()->find($this->route('id'));
+        $charge = $this->charge();
         $calculationType = $this->input('calculation_type') ?? $charge?->calculation_type?->value;
         $isFixed = $calculationType === CalculationType::Fixed->value;
         $typeChanged = $this->filled('calculation_type') && $this->input('calculation_type') !== $charge?->calculation_type?->value;
@@ -49,6 +53,36 @@ class UpdateAdditionalChargeData extends FormRequest
             'available_from' => ['sometimes', 'date', 'date_format:Y-m-d', ...($availableTo ? ["before:$availableTo"] : [])],
             'available_to' => ['sometimes', 'date', 'date_format:Y-m-d', ...($availableFrom ? ["after:$availableFrom"] : [])],
         ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $charge = $this->charge();
+                if (! $charge) {
+                    return;
+                }
+
+                $this->failIfPeriodOverlaps(
+                    $validator,
+                    AdditionalCharge::query()
+                        ->whereKeyNot($charge->id)
+                        ->where('is_business', $this->has('is_business') ? $this->boolean('is_business') : $charge->is_business)
+                        ->where('name', $this->input('name') ?? $charge->name)
+                        ->competingForDeliveryType(
+                            $this->has('delivery_type') ? $this->input('delivery_type') : $charge->delivery_type?->value,
+                        ),
+                    $this->input('available_from') ?? $charge->available_from->format('Y-m-d'),
+                    $this->input('available_to') ?? $charge->available_to->format('Y-m-d'),
+                );
+            },
+        ];
+    }
+
+    private function charge(): ?AdditionalCharge
+    {
+        return once(fn () => AdditionalCharge::query()->find($this->route('id')));
     }
 
     public function validated($key = null, $default = null): mixed

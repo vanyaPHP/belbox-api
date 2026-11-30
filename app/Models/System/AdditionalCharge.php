@@ -6,7 +6,9 @@ namespace App\Models\System;
 
 use App\Enums\CalculationType;
 use App\Enums\DeliveryType;
+use App\Models\Concerns\HasAvailabilityPeriod;
 use Database\Factories\System\AdditionalChargeFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +30,7 @@ use Illuminate\Support\Carbon;
 class AdditionalCharge extends Model
 {
     /** @use HasFactory<AdditionalChargeFactory> */
-    use HasUuids, HasFactory;
+    use HasUuids, HasFactory, HasAvailabilityPeriod;
 
     protected $casts = [
         'is_business' => 'bool',
@@ -37,4 +39,15 @@ class AdditionalCharge extends Model
         'available_from' => 'date',
         'available_to' => 'date',
     ];
+
+    public function scopeCompetingForDeliveryType(Builder $query, ?string $deliveryType): Builder
+    {
+        if ($deliveryType === null || $deliveryType === '') {
+            return $query;
+        }
+
+        return $query->where(fn (Builder $query) => $query
+            ->where('delivery_type', $deliveryType)
+            ->orWhereNull('delivery_type'));
+    }
 }

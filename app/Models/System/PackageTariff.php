@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\System;
 
+use App\Models\Concerns\HasAvailabilityPeriod;
 use Database\Factories\System\PackageTariffFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +25,7 @@ use Illuminate\Support\Carbon;
 class PackageTariff extends Model
 {
     /** @use HasFactory<PackageTariffFactory> */
-    use HasUuids, HasFactory;
+    use HasUuids, HasFactory, HasAvailabilityPeriod;
 
     protected $casts = [
         'is_business' => 'bool',

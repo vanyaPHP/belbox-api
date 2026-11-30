@@ -21,7 +21,7 @@ return new class extends Migration
             $table->date('available_to');
             $table->timestamps();
 
-            $table->unique(['name', 'subtitle', 'is_business']);
+            $table->index(['name', 'subtitle', 'is_business']);
         });
     }
 
