@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\HR;
 
 use App\Enums\Identity\Role;
+use App\Models\HR\Employee;
 use App\Rules\BelarusianMobilePhone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -29,7 +30,19 @@ class UpdateEmployeeData extends FormRequest
         $employeeId = $this->route('id');
 
         return [
-            'head_id' => ['nullable', 'exists:employees,id', Rule::notIn([$employeeId])],
+            'head_id' => [
+                'nullable',
+                'exists:employees,id',
+                Rule::notIn([$employeeId]),
+                // A subordinate can't become the head: it would create a cycle in the recursive up/downline queries.
+                function (string $attribute, mixed $value, \Closure $fail) use ($employeeId): void {
+                    $employee = Employee::query()->find($employeeId);
+                    $head = Employee::query()->find($value);
+                    if ($employee && $head && $head->isInDownlineOf($employee)) {
+                        $fail('The selected head is a subordinate of this employee.')->translate();
+                    }
+                },
+            ],
             'full_name' => ['nullable', 'string', 'max:255'],
             'roles' => ['nullable', 'array', 'min:1'],
             'roles.*' => ['required', 'string', Rule::enum(Role::class)->only(Role::assignableBy($this->user()))],

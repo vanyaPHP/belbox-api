@@ -41,6 +41,7 @@ enum Role: string
                 Permission::cases(),
             ),
             self::SystemAdmin => [
+                Permission::ReadEmployees->value,
                 Permission::ReadLocations->value,
                 Permission::WriteLocations->value,
                 Permission::ReadVehicles->value,
@@ -62,6 +63,9 @@ enum Role: string
                 Permission::ReadVehicles->value,
             ],
             self::Driver => [
+                Permission::ReadEmployees->value,
+            ],
+            self::BranchManager => [
                 Permission::ReadEmployees->value,
             ],
             default => [],

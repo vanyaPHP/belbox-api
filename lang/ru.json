@@ -1,3 +1,4 @@
 {
-    "The :attribute must be a valid Belarusian mobile phone number.": "Поле :attribute должно быть белорусским мобильным номером."
+    "The :attribute must be a valid Belarusian mobile phone number.": "Поле :attribute должно быть белорусским мобильным номером.",
+    "The selected head is a subordinate of this employee.": "Нельзя назначить руководителем подчинённого этого сотрудника."
 }

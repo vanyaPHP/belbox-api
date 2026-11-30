@@ -34,13 +34,6 @@ final class EmployeeController extends Controller
                     $query->where('status', EmployeeStatus::Hired)
                         ->orWhere('status', EmployeeStatus::Active);
                 });
-
-            $search = mb_strtolower(trim((string) $request->query('search', '')));
-            if ($search !== '') {
-                $query->whereHas('user', function (Builder $query) use ($search) {
-                    $query->whereRaw('LOWER(full_name) LIKE ?', ["%$search%"]);
-                });
-            }
         } else if ($currentUser->hasRole(Role::HrManager->value)) {
             $query = Employee::query()
                 ->with(['user.roles'])
@@ -54,17 +47,20 @@ final class EmployeeController extends Controller
             if (! $showAll) {
                 $query->where('manager_id', $currentUser->employee->id);
             }
-
-            $search = mb_strtolower(trim((string) $request->query('search', '')));
-            if ($search !== '') {
-                $query->whereHas('user', function (Builder $query) use ($search) {
-                    $query->whereRaw('LOWER(full_name) LIKE ?', ["%$search%"]);
-                });
-            }
-        } else {
+        } else if ($currentUser->employee) {
             $query = $currentUser->employee
                 ->getDownlineQuery()
-                ->with(['user.roles']);
+                ->with(['user.roles'])
+                ->whereIn('status', [EmployeeStatus::Hired, EmployeeStatus::Active]);
+        } else {
+            $query = Employee::query()->whereRaw('1 = 0');
+        }
+
+        $search = mb_strtolower(trim((string) $request->query('search', '')));
+        if ($search !== '') {
+            $query->whereHas('user', function (Builder $query) use ($search) {
+                $query->whereRaw('LOWER(full_name) LIKE ?', ["%$search%"]);
+            });
         }
 
         return EmployeeResource::collection($query->paginate(15));

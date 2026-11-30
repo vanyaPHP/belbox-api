@@ -115,6 +115,60 @@ class EmployeeControllerTest extends TestCaseWithAuthorizedHrManager
         $response->assertJsonCount(3, 'data');
     }
 
+    public function test_upline_sees_nested_downline_but_can_not_edit_it(): void
+    {
+        $upline = User::factory()->driver()->create();
+        $middle = Employee::factory()->withHead($upline->employee)->create();
+        $nested = Employee::factory()->withHead($middle)->create();
+        Employee::factory()->withHead($nested)->create(['status' => EmployeeStatus::Pending]);
+
+        Sanctum::actingAs($upline);
+
+        $this->getJson(route('api.v1.hr.employees.index'))
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+        $this->getJson(route('api.v1.hr.employees.show', ['id' => $nested->id]))
+            ->assertOk();
+        $this->putJson(route('api.v1.hr.employees.update', ['id' => $nested->id]), ['address' => 'Minsk, Nemiga 7'])
+            ->assertForbidden();
+    }
+
+    public function test_employee_can_not_view_its_upline(): void
+    {
+        $upline = User::factory()->driver()->create();
+        $downline = User::factory()->driver(['head_id' => $upline->employee->id])->create();
+
+        Sanctum::actingAs($downline);
+
+        $this->getJson(route('api.v1.hr.employees.show', ['id' => $upline->employee->id]))
+            ->assertForbidden();
+    }
+
+    public function test_system_admin_sees_own_profile_and_empty_team(): void
+    {
+        $user = User::factory()->systemAdmin()->create();
+        Sanctum::actingAs($user);
+
+        $this->getJson(route('api.v1.hr.employees.index'))
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+        $this->getJson(route('api.v1.hr.employees.show', ['id' => $user->employee->id]))
+            ->assertOk();
+    }
+
+    public function test_it_rejects_subordinate_as_head(): void
+    {
+        $employee = User::factory()
+            ->driver(['manager_id' => $this->currentHrManager->id])
+            ->create()
+            ->employee;
+        $subordinate = Employee::factory()->withHead($employee)->create();
+
+        $this->putJson(route('api.v1.hr.employees.update', ['id' => $employee->id]), [
+            'head_id' => $subordinate->id,
+        ])->assertJsonValidationErrors(['head_id']);
+    }
+
     public function test_it_shows_profile_to_its_owner(): void
     {
         $user = User::factory()->driver()->create();

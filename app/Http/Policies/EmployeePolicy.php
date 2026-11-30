@@ -11,10 +11,12 @@ final readonly class EmployeePolicy
 {
     public static function canView(Employee $employee): bool
     {
+        $currentEmployee = auth()->user()->employee;
+
         return auth()->user()->hasRoles([Role::SuperAdmin->value, Role::HrHead->value])
             || $employee->user_id === auth()->user()->id
-            || $employee->manager_id === auth()->user()->employee->id
-            || $employee->isInDownlineOf(auth()->user()->employee);
+            || ($currentEmployee && $employee->manager_id === $currentEmployee->id)
+            || ($currentEmployee && $employee->isInDownlineOf($currentEmployee));
     }
 
     public static function canWrite(?Employee $employee = null): bool
@@ -28,6 +30,6 @@ final readonly class EmployeePolicy
         }
 
         return auth()->user()->hasRoles([Role::SuperAdmin->value, Role::HrHead->value])
-            || $employee->manager_id === auth()->user()->employee->id;
+            || ($employee->manager_id !== null && $employee->manager_id === auth()->user()->employee?->id);
     }
 }
