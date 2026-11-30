@@ -22,8 +22,8 @@ class TariffResource extends JsonResource
             'max_weight_grams' => $this->max_weight_grams,
             'price_cops' => $this->price_cops,
             'delivery_type' => $this->delivery_type->value,
-            'available_from' => $this->available_from->utc(),
-            'available_to' => $this->available_to->utc(),
+            'available_from' => $this->available_from->format('Y-m-d'),
+            'available_to' => $this->available_to->format('Y-m-d'),
             'created_at' => $this->created_at->utc(),
             'updated_at' => $this->updated_at->utc(),
         ];

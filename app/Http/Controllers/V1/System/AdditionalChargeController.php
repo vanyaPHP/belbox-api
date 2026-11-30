@@ -22,12 +22,11 @@ class AdditionalChargeController extends Controller
     {
         $query = AdditionalCharge::query();
 
-        $isBusiness = $request->boolean('is_business', null);
-        if ($isBusiness !== null) {
-            $query->where('is_business', $isBusiness);
+        if ($request->filled('is_business')) {
+            $query->where('is_business', $request->boolean('is_business'));
         }
 
-        $search = $request->query('search', '');
+        $search = mb_strtolower(trim((string) $request->query('search', '')));
         if ($search !== '') {
             $query->whereRaw('LOWER(name) LIKE ?', ["%$search%"]);
         }
@@ -42,15 +41,22 @@ class AdditionalChargeController extends Controller
             $query->where('calculation_type', $calculationType);
         }
 
-        $availableFrom = $request->date('available_from', null);
+        $availableFrom = $request->date('available_from');
         if ($availableFrom !== null) {
             $query->where('available_from', '>=', $availableFrom);
         }
 
-        $availableTo = $request->date('available_to', null);
+        $availableTo = $request->date('available_to');
         if ($availableTo !== null) {
             $query->where('available_to', '<=', $availableTo);
         }
+
+        $activeOn = $request->date('active_on');
+        if ($activeOn !== null) {
+            $query->whereDate('available_from', '<=', $activeOn)->whereDate('available_to', '>=', $activeOn);
+        }
+
+        $query->orderBy('is_business')->orderBy('name')->orderBy('available_from');
 
         return AdditionalChargeResource::collection($query->paginate(15));
     }
@@ -71,7 +77,7 @@ class AdditionalChargeController extends Controller
     {
         $additionalCharge = AdditionalCharge::query()->create($data->validated());
 
-        return response()->json(new AdditionalChargeResource($additionalCharge));
+        return response()->json(new AdditionalChargeResource($additionalCharge), 201);
     }
 
     public function update(string $id, UpdateAdditionalChargeData $data): JsonResponse|Response

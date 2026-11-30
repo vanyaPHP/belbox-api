@@ -20,12 +20,11 @@ class PackageTariffController extends Controller
     {
         $query = PackageTariff::query();
 
-        $isBusiness = $request->boolean('is_business', null);
-        if ($isBusiness !== null) {
-            $query->where('is_business', $isBusiness);
+        if ($request->filled('is_business')) {
+            $query->where('is_business', $request->boolean('is_business'));
         }
 
-        $search = $request->query('search', '');
+        $search = mb_strtolower(trim((string) $request->query('search', '')));
         if ($search !== '') {
             $query->where(function ($query) use ($search) {
                 $query->whereRaw('LOWER(name) LIKE ?', ["%$search%"])
@@ -33,15 +32,22 @@ class PackageTariffController extends Controller
             });
         }
 
-        $availableFrom = $request->date('available_from', null);
+        $availableFrom = $request->date('available_from');
         if ($availableFrom !== null) {
             $query->where('available_from', '>=', $availableFrom);
         }
 
-        $availableTo = $request->date('available_to', null);
+        $availableTo = $request->date('available_to');
         if ($availableTo !== null) {
             $query->where('available_to', '<=', $availableTo);
         }
+
+        $activeOn = $request->date('active_on');
+        if ($activeOn !== null) {
+            $query->whereDate('available_from', '<=', $activeOn)->whereDate('available_to', '>=', $activeOn);
+        }
+
+        $query->orderBy('is_business')->orderBy('name')->orderBy('price_cops');
 
         return PackageTariffResource::collection($query->paginate(15));
     }

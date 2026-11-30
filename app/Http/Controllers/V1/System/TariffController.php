@@ -21,19 +21,16 @@ class TariffController extends Controller
     {
         $query = Tariff::query();
 
-        $isBusiness = $request->boolean('is_business', null);
-        if ($isBusiness !== null) {
-            $query->where('is_business', $isBusiness);
+        if ($request->filled('is_business')) {
+            $query->where('is_business', $request->boolean('is_business'));
         }
 
-        $minWeightGrams = $request->integer('min_weight_grams', null);
-        if ($minWeightGrams !== null) {
-            $query->where('min_weight_grams', '>=', $minWeightGrams);
+        if ($request->filled('min_weight_grams')) {
+            $query->where('min_weight_grams', '>=', $request->integer('min_weight_grams'));
         }
 
-        $maxWeightGrams = $request->integer('max_weight_grams', null);
-        if ($maxWeightGrams !== null) {
-            $query->where('max_weight_grams', '<=', $maxWeightGrams);
+        if ($request->filled('max_weight_grams')) {
+            $query->where('max_weight_grams', '<=', $request->integer('max_weight_grams'));
         }
 
         $deliveryType = DeliveryType::tryFrom($request->query('delivery_type', ''));
@@ -41,15 +38,25 @@ class TariffController extends Controller
             $query->where('delivery_type', $deliveryType);
         }
 
-        $availableFrom = $request->date('available_from', null);
+        $availableFrom = $request->date('available_from');
         if ($availableFrom !== null) {
             $query->where('available_from', '>=', $availableFrom);
         }
 
-        $availableTo = $request->date('available_to', null);
+        $availableTo = $request->date('available_to');
         if ($availableTo !== null) {
             $query->where('available_to', '<=', $availableTo);
         }
+
+        $activeOn = $request->date('active_on');
+        if ($activeOn !== null) {
+            $query->whereDate('available_from', '<=', $activeOn)->whereDate('available_to', '>=', $activeOn);
+        }
+
+        $query->orderBy('is_business')
+            ->orderBy('delivery_type')
+            ->orderBy('min_weight_grams')
+            ->orderBy('available_from');
 
         return TariffResource::collection($query->paginate(15));
     }

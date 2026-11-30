@@ -19,9 +19,9 @@ class CreateTariffData extends FormRequest
     {
         return [
             'is_business' => ['required', 'boolean'],
-            'min_weight_grams' => ['required', 'integer'],
-            'max_weight_grams' => ['required', 'gt:min_weight_grams'],
-            'price_cops' => ['required', 'integer'],
+            'min_weight_grams' => ['required', 'integer', 'min:0'],
+            'max_weight_grams' => ['required', 'integer', 'gt:min_weight_grams'],
+            'price_cops' => ['required', 'integer', 'min:0'],
             'delivery_type' => ['required', Rule::enum(DeliveryType::class)],
             'available_from' => ['required', 'date', 'date_format:Y-m-d'],
             'available_to' => ['required', 'date', 'date_format:Y-m-d', 'after:available_from'],

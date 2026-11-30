@@ -2,6 +2,7 @@
 
 return [
     'array' => 'Поле :attribute должно быть списком.',
+    'after' => 'Поле :attribute должно быть датой позже :date.',
     'before' => 'Поле :attribute должно быть датой раньше :date.',
     'between' => [
         'numeric' => 'Поле :attribute должно быть между :min и :max.',
@@ -14,8 +15,14 @@ return [
     'enum' => 'Выбранное значение поля :attribute недопустимо.',
     'exists' => 'Выбранное значение поля :attribute не найдено.',
     'file' => 'Поле :attribute должно быть файлом.',
+    'gt' => [
+        'numeric' => 'Поле :attribute должно быть больше :value.',
+    ],
     'in' => 'Выбранное значение поля :attribute недопустимо.',
     'integer' => 'Поле :attribute должно быть целым числом.',
+    'lt' => [
+        'numeric' => 'Поле :attribute должно быть меньше :value.',
+    ],
     'max' => [
         'array' => 'Поле :attribute может содержать не более :max элементов.',
         'file' => 'Размер файла :attribute не должен превышать :max КБ.',
@@ -28,6 +35,7 @@ return [
         'string' => 'Поле :attribute должно содержать не менее :min символов.',
     ],
     'not_in' => 'Выбранное значение поля :attribute недопустимо.',
+    'prohibited' => 'Поле :attribute не должно заполняться для выбранного типа расчёта.',
     'required' => 'Поле :attribute обязательно для заполнения.',
     'string' => 'Поле :attribute должно быть строкой.',
     'unique' => 'Такое значение поля :attribute уже используется.',
@@ -59,5 +67,16 @@ return [
         'make' => 'марка',
         'model' => 'модель',
         'plate_number' => 'гос. номер',
+        'is_business' => 'тип клиента',
+        'name' => 'название',
+        'subtitle' => 'вариант',
+        'price_cops' => 'цена',
+        'min_weight_grams' => 'минимальный вес',
+        'max_weight_grams' => 'максимальный вес',
+        'delivery_type' => 'тип доставки',
+        'calculation_type' => 'тип расчёта',
+        'percentage_value' => 'процент',
+        'available_from' => 'начало действия',
+        'available_to' => 'окончание действия',
     ],
 ];

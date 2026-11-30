@@ -6,6 +6,7 @@ namespace App\Http\Requests\System;
 
 use App\Enums\CalculationType;
 use App\Enums\DeliveryType;
+use App\Models\System\AdditionalCharge;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,30 +19,35 @@ class UpdateAdditionalChargeData extends FormRequest
 
     public function rules(): array
     {
+        $charge = AdditionalCharge::query()->find($this->route('id'));
+        $calculationType = $this->input('calculation_type') ?? $charge?->calculation_type?->value;
+        $isFixed = $calculationType === CalculationType::Fixed->value;
+        $typeChanged = $this->filled('calculation_type') && $this->input('calculation_type') !== $charge?->calculation_type?->value;
+        $availableFrom = $this->input('available_from') ?? $charge?->available_from?->format('Y-m-d');
+        $availableTo = $this->input('available_to') ?? $charge?->available_to?->format('Y-m-d');
+
         return [
             'is_business' => ['sometimes', 'boolean'],
-            'name' => ['sometimes', 'string'],
+            'name' => ['sometimes', 'string', 'max:255'],
             'calculation_type' => ['sometimes', Rule::enum(CalculationType::class)],
             'delivery_type' => ['sometimes', 'nullable', Rule::enum(DeliveryType::class)],
             'percentage_value' => [
-                'sometimes',
+                Rule::requiredIf(! $isFixed && ($typeChanged || $this->has('percentage_value'))),
+                Rule::prohibitedIf($isFixed),
                 'nullable',
                 'integer',
                 'min:0',
                 'max:1000',
-                Rule::prohibitedIf(fn () => $this->input('calculation_type') === CalculationType::Fixed->value),
-                Rule::requiredIf(fn () => $this->input('calculation_type') !== CalculationType::Fixed->value),
             ],
             'price_cops' => [
-                'sometimes',
+                Rule::requiredIf($isFixed && ($typeChanged || $this->has('price_cops'))),
+                Rule::prohibitedIf(! $isFixed),
                 'nullable',
                 'integer',
                 'min:0',
-                Rule::prohibitedIf(fn () => $this->input('calculation_type') !== CalculationType::Fixed->value),
-                Rule::requiredIf(fn () => $this->input('calculation_type') === CalculationType::Fixed->value),
             ],
-            'available_from' => ['sometimes', 'date', 'date_format:Y-m-d'],
-            'available_to' => ['sometimes', 'date', 'date_format:Y-m-d', 'after:available_from'],
+            'available_from' => ['sometimes', 'date', 'date_format:Y-m-d', ...($availableTo ? ["before:$availableTo"] : [])],
+            'available_to' => ['sometimes', 'date', 'date_format:Y-m-d', ...($availableFrom ? ["after:$availableFrom"] : [])],
         ];
     }
 
