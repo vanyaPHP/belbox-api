@@ -18,4 +18,10 @@ enum Permission: string
     case WriteLocations = 'write:locations';
     case ReadVehicles = 'read:vehicles';
     case WriteVehicles = 'write:vehicles';
+    case ReadTariffs = 'read:tariffs';
+    case WriteTariffs = 'write:tariffs';
+    case ReadAdditionalCharges = 'read:additional-charges';
+    case WriteAdditionalCharges = 'write:additional-charges';
+    case ReadPackageTariffs = 'read:package-tariffs';
+    case WritePackageTariffs = 'write:package-tariffs';
 }

@@ -46,6 +46,12 @@ enum Role: string
                 Permission::WriteLocations->value,
                 Permission::ReadVehicles->value,
                 Permission::WriteVehicles->value,
+                Permission::ReadTariffs->value,
+                Permission::WriteTariffs->value,
+                Permission::ReadAdditionalCharges->value,
+                Permission::WriteAdditionalCharges->value,
+                Permission::ReadPackageTariffs->value,
+                Permission::WritePackageTariffs->value,
             ],
             self::HrHead => [
                 Permission::ReadEmployees->value,

@@ -15,6 +15,9 @@ class DatabaseSeeder extends Seeder
             DevEnvironmentUsersSeeder::class,
             DevEnvironmentLocationsSeeder::class,
             DevEnvironmentVehiclesSeeder::class,
+            DevEnvironmentTariffsSeeder::class,
+            DevEnvironmentAdditionalChargesSeeder::class,
+            DevEnvironmentPackageTariffsSeeder::class,
         ]);
     }
 }
