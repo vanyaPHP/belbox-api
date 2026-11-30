@@ -9,17 +9,18 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\HR\EmployeeResource;
 use App\Models\HR\Employee;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 final class HiringRequestController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(): AnonymousResourceCollection
     {
         $hiringRequests = Employee::query()
             ->where('status', EmployeeStatus::Pending)
             ->with(['user'])
             ->paginate(15);
 
-        return response()->json(EmployeeResource::collection($hiringRequests));
+        return EmployeeResource::collection($hiringRequests);
     }
 
     public function approve(string $id): JsonResponse
@@ -29,6 +30,12 @@ final class HiringRequestController extends Controller
             return response()->json([
                 'error' => 'Employee not found.',
             ], 404);
+        }
+
+        if ($hiringRequest->status !== EmployeeStatus::Pending) {
+            return response()->json([
+                'error' => 'Employee is not in pending status.',
+            ], 422);
         }
 
         if ($hiringRequest->start_date->isToday()) {
@@ -51,6 +58,12 @@ final class HiringRequestController extends Controller
             return response()->json([
                 'error' => 'Employee not found.',
             ], 404);
+        }
+
+        if ($hiringRequest->status !== EmployeeStatus::Pending) {
+            return response()->json([
+                'error' => 'Employee is not in pending status.',
+            ], 422);
         }
 
         $hiringRequest->update(['status' => EmployeeStatus::Rejected]);

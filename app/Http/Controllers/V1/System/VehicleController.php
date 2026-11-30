@@ -13,11 +13,12 @@ use App\Http\Resources\System\VehicleResource;
 use App\Models\System\Vehicle;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 class VehicleController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
         $query = Vehicle::query();
 
@@ -31,7 +32,7 @@ class VehicleController extends Controller
             $query->whereRaw('LOWER(plate_number) LIKE ?', ["%$plateNumber%"]);
         }
 
-        return response()->json(VehicleResource::collection($query->paginate(15)));
+        return VehicleResource::collection($query->paginate(15));
     }
 
     public function show(string $id): JsonResponse

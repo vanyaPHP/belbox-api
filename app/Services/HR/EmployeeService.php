@@ -18,6 +18,7 @@ final readonly class EmployeeService
     private const array EMPLOYEE_UPDATE_FIELDS = [
         'head_id', 'manager_id', 'phone_number',
         'personal_email', 'address', 'iban',
+        'location_id', 'vehicle_id',
     ];
 
     public function store(CreateEmployeeData $data): ?Employee

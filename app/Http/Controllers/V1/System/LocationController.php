@@ -14,11 +14,12 @@ use App\Http\Resources\System\LocationResource;
 use App\Models\System\Location;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 class LocationController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
         $query = Location::query();
 
@@ -37,7 +38,7 @@ class LocationController extends Controller
             $query->whereRaw('LOWER(number) LIKE ?', ["%$number%"]);
         }
 
-        return response()->json(LocationResource::collection($query->paginate(15)));
+        return LocationResource::collection($query->paginate(15));
     }
 
     public function show(string $id): JsonResponse

@@ -16,13 +16,14 @@ use App\Services\HR\EmployeeService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 final class EmployeeController extends Controller
 {
     public function __construct(private readonly EmployeeService $employeeService) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
         $currentUser = auth()->user()->load(['employee']);
         if ($currentUser->hasRoles([Role::SuperAdmin->value, Role::HrHead->value])) {
@@ -66,7 +67,7 @@ final class EmployeeController extends Controller
                 ->with(['user.roles']);
         }
 
-        return response()->json(EmployeeResource::collection($query->paginate(15)));
+        return EmployeeResource::collection($query->paginate(15));
     }
 
     public function show(string $id): JsonResponse
@@ -113,7 +114,7 @@ final class EmployeeController extends Controller
         if (! $employee) {
             return response()->json([
                 'error' => 'Employee not found.'
-            ]);
+            ], 404);
         }
 
         if (! EmployeePolicy::canWrite($employee)) {
@@ -138,7 +139,7 @@ final class EmployeeController extends Controller
         if (! $employee) {
             return response()->json([
                 'error' => 'Employee not found.'
-            ]);
+            ], 404);
         }
 
         if (! EmployeePolicy::canWrite($employee)) {

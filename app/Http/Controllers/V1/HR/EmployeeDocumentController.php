@@ -12,13 +12,14 @@ use App\Http\Resources\HR\EmployeeDocumentResource;
 use App\Models\HR\Employee;
 use App\Models\HR\EmployeeDocument;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EmployeeDocumentController extends Controller
 {
-    public function index(string $id): JsonResponse
+    public function index(string $id): JsonResponse|AnonymousResourceCollection
     {
         $employee = Employee::query()->with(['documents'])->find($id);
         if (! $employee) {
@@ -33,7 +34,7 @@ class EmployeeDocumentController extends Controller
             ], 403);
         }
 
-        return response()->json(EmployeeDocumentResource::collection($employee->documents));
+        return EmployeeDocumentResource::collection($employee->documents);
     }
 
     public function upload(string $id, UploadDocumentData $data): JsonResponse
