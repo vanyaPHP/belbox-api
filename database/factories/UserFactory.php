@@ -67,6 +67,20 @@ class UserFactory extends Factory
             ->has(Employee::factory()->state($employeeAttributes));
     }
 
+    public function postalPointManager(array $employeeAttributes = []): static
+    {
+        return $this
+            ->withRoles(Role::PostalPointManager)
+            ->has(Employee::factory()->state($employeeAttributes));
+    }
+
+    public function warehouseManager(array $employeeAttributes = []): static
+    {
+        return $this
+            ->withRoles(Role::WarehouseManager)
+            ->has(Employee::factory()->state($employeeAttributes));
+    }
+
     public function customer(array $customerAttributes = []): static
     {
         return $this->has(Customer::factory()->state($customerAttributes));

@@ -12,7 +12,8 @@ enum Role: string
     case SystemAdmin = 'system_admin';
     case HrHead = 'hr_head';
     case HrManager = 'hr_manager';
-    case BranchManager = 'branch_manager';
+    case PostalPointManager = 'postal_point_manager';
+    case WarehouseManager = 'warehouse_manager';
     case Driver = 'driver';
     case BusinessCustomer = 'business_customer';
     case Customer = 'customer';
@@ -52,6 +53,8 @@ enum Role: string
                 Permission::WriteAdditionalCharges->value,
                 Permission::ReadPackageTariffs->value,
                 Permission::WritePackageTariffs->value,
+                Permission::ReadStorageCells->value,
+                Permission::WriteStorageCells->value,
             ],
             self::HrHead => [
                 Permission::ReadEmployees->value,
@@ -71,8 +74,13 @@ enum Role: string
             self::Driver => [
                 Permission::ReadEmployees->value,
             ],
-            self::BranchManager => [
+            self::PostalPointManager => [
                 Permission::ReadEmployees->value,
+            ],
+            self::WarehouseManager => [
+                Permission::ReadEmployees->value,
+                Permission::ReadStorageCells->value,
+                Permission::WriteStorageCells->value,
             ],
             default => [],
         };

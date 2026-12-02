@@ -12,12 +12,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            DevEnvironmentUsersSeeder::class,
             DevEnvironmentLocationsSeeder::class,
             DevEnvironmentVehiclesSeeder::class,
             DevEnvironmentTariffsSeeder::class,
             DevEnvironmentAdditionalChargesSeeder::class,
             DevEnvironmentPackageTariffsSeeder::class,
+            DevEnvironmentUsersSeeder::class,
         ]);
     }
 }

@@ -24,4 +24,6 @@ enum Permission: string
     case WriteAdditionalCharges = 'write:additional-charges';
     case ReadPackageTariffs = 'read:package-tariffs';
     case WritePackageTariffs = 'write:package-tariffs';
+    case ReadStorageCells = 'read:storage-cells';
+    case WriteStorageCells = 'write:storage-cells';
 }

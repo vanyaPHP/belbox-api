@@ -8,6 +8,7 @@ use App\Enums\DeliveryType;
 use App\Enums\ParcelStatus;
 use App\Enums\PayerType;
 use App\Models\System\Location;
+use App\Models\System\StorageCell;
 use App\Observers\ParcelObserver;
 use Database\Factories\ParcelFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -56,6 +57,7 @@ use Illuminate\Support\Carbon;
  * @property-read Location|null $startLocation
  * @property-read Location|null $currentLocation
  * @property-read Location|null $finishLocation
+ * @property-read StorageCell|null $currentSell
  * @property-read Collection<int, ParcelStatusHistory> $history
  */
 #[ObservedBy(ParcelObserver::class)]
@@ -97,6 +99,11 @@ class Parcel extends Model
     public function finishLocation(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'finish_location_id');
+    }
+
+    public function currentCell(): BelongsTo
+    {
+        return $this->belongsTo(StorageCell::class, 'current_cell_id');
     }
 
     public function history(): HasMany

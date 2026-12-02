@@ -7,10 +7,13 @@ namespace App\Models\System;
 use App\Enums\System\LocationStatus;
 use App\Enums\System\LocationType;
 use Database\Factories\System\LocationFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * @property string $id
@@ -24,6 +27,8 @@ use Illuminate\Support\Carbon;
  * @property array $metadata
  * @property-read Carbon $created_at
  * @property-read Carbon $updated_at
+ *
+ * @property-read Collection<int, StorageCell> $storageCells
  */
 class Location extends Model
 {
@@ -35,4 +40,9 @@ class Location extends Model
         'type' => LocationType::class,
         'metadata' => 'array',
     ];
+
+    public function storageCells(): HasMany
+    {
+        return $this->hasMany(StorageCell::class, 'location_id');
+    }
 }

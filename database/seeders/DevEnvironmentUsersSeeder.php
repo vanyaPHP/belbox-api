@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Enums\System\LocationStatus;
+use App\Enums\System\LocationType;
+use App\Models\System\Location;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -89,6 +92,72 @@ class DevEnvironmentUsersSeeder extends Seeder
                 'personal_email' => 'personal_driver_downline@gmail.com',
             ])
             ->create();
+
+        $activePostalPoints = Location::query()
+            ->where('status', LocationStatus::Active)
+            ->where('type', LocationType::PostalPoint)
+            ->get();
+
+        $uplinePostalPointManager = User::factory()
+            ->state([
+                'full_name' => 'PP ManagerUpline',
+                'email' => 'postal_point_manager_upline@belbox.by',
+                'password' => 'password',
+            ])
+            ->postalPointManager([
+                'manager_id' => $hrManager->employee->id,
+                'metadata' => [
+                    'location_id' => $activePostalPoints->first()?->id,
+                ],
+            ])
+            ->create();
+
+        User::factory()
+            ->state([
+                'full_name' => 'PP ManagerDownline',
+                'email' => 'postal_point_manager_downline@belbox.by',
+                'password' => 'password',
+            ])
+            ->postalPointManager([
+                'head_id' => $uplinePostalPointManager->employee->id,
+                'manager_id' => $hrManager->employee->id,
+                'metadata' => [
+                    'location_id' => $activePostalPoints->skip(1)->first()?->id,
+                ],
+            ]);
+
+        $activeWarehouses = Location::query()
+            ->where('status', LocationStatus::Active)
+            ->where('type', LocationType::Warehouse)
+            ->get();
+
+        $uplineWarehouseManager = User::factory()
+            ->state([
+                'full_name' => 'Warehouse ManagerUpline',
+                'email' => 'warehouse_manager_upline@belbox.by',
+                'password' => 'password',
+            ])
+            ->warehouseManager([
+                'manager_id' => $hrManager->employee->id,
+                'metadata' => [
+                    'location_id' => $activeWarehouses->first()?->id,
+                ],
+            ])
+            ->create();
+
+        User::factory()
+            ->state([
+                'full_name' => 'Warehouse ManagerDownline',
+                'email' => 'warehouse_manager_downline@belbox.by',
+                'password' => 'password',
+            ])
+            ->warehouseManager([
+                'head_id' => $uplineWarehouseManager->employee->id,
+                'manager_id' => $hrManager->employee->id,
+                'metadata' => [
+                    'location_id' => $activeWarehouses->skip(1)->first()?->id,
+                ],
+            ]);
 
         User::factory()
             ->state([

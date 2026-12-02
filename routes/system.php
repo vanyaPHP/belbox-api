@@ -4,6 +4,7 @@ use App\Enums\Identity\Permission;
 use App\Http\Controllers\V1\System\AdditionalChargeController;
 use App\Http\Controllers\V1\System\LocationController;
 use App\Http\Controllers\V1\System\PackageTariffController;
+use App\Http\Controllers\V1\System\StorageCellController;
 use App\Http\Controllers\V1\System\TariffController;
 use App\Http\Controllers\V1\System\VehicleController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,30 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
             Route::delete('/{id}', 'destroy')
                 ->middleware(['has_permission:' . Permission::WriteLocations->value])
+                ->name('destroy');
+        });
+
+    Route::prefix('/locations/{id}/storage-cells')
+        ->name('locations.storage-cells.')
+        ->controller(StorageCellController::class)->group(function () {
+            Route::get('/', 'index')
+                ->middleware(['has_permission:' . Permission::ReadStorageCells->value])
+                ->name('index');
+
+            Route::get('/{storageCellId}', 'show')
+                ->middleware(['has_permission:' . Permission::ReadStorageCells->value])
+                ->name('show');
+
+            Route::post('/', 'store')
+                ->middleware(['has_permission:' . Permission::WriteStorageCells->value])
+                ->name('store');
+
+            Route::put('/{storageCellId}', 'update')
+                ->middleware(['has_permission:' . Permission::WriteStorageCells->value])
+                ->name('update');
+
+            Route::delete('/{storageCellId}', 'destroy')
+                ->middleware(['has_permission:' . Permission::WriteStorageCells->value])
                 ->name('destroy');
         });
 
