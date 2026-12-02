@@ -13,7 +13,7 @@ final readonly class StorageCellPolicy
             return true;
         }
 
-        return $user->hasRole(Role::WarehouseManager->value)
+        return $user->hasRoles([Role::WarehouseManager->value, Role::PostalPointManager->value])
             && ($user->employee?->metadata['location_id'] ?? null) === $locationId;
     }
 
@@ -29,7 +29,7 @@ final readonly class StorageCellPolicy
             return true;
         }
 
-        return $user->hasRole(Role::WarehouseManager->value)
+        return $user->hasRoles([Role::WarehouseManager->value, Role::PostalPointManager->value])
             && ($user->employee?->metadata['location_id'] ?? null) === $locationId
             && count($newData) === 1
             && array_key_first($newData) === 'is_active';

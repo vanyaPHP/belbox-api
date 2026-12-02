@@ -40,6 +40,18 @@ class DevEnvironmentUsersSeeder extends Seeder
             ])
             ->create();
 
+        User::factory()
+            ->state([
+                'full_name' => 'Routing Manager',
+                'email' => 'routing_manager@belbox.by',
+                'password' => 'password',
+            ])
+            ->routingManager([
+                'start_date' => $startDate,
+                'personal_email' => 'personal_routing_manager@gmail.com',
+            ])
+            ->create();
+
         $hrHead = User::factory()
             ->state([
                 'full_name' => 'HR Head',

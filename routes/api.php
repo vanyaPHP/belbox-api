@@ -28,3 +28,7 @@ Route::prefix('/hr')
 Route::prefix('/system')
     ->name('system.')
     ->group(base_path('routes/system.php'));
+
+Route::prefix('/routing')
+    ->name('routing.')
+    ->group(base_path('routes/routing.php'));

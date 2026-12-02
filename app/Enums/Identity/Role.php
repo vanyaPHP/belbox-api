@@ -10,6 +10,7 @@ enum Role: string
 {
     case SuperAdmin = 'super_admin';
     case SystemAdmin = 'system_admin';
+    case RoutingManager = 'routing_manager';
     case HrHead = 'hr_head';
     case HrManager = 'hr_manager';
     case PostalPointManager = 'postal_point_manager';
@@ -56,6 +57,11 @@ enum Role: string
                 Permission::ReadStorageCells->value,
                 Permission::WriteStorageCells->value,
             ],
+            self::RoutingManager => [
+                Permission::ReadEmployees->value,
+                Permission::ReadParcelApplications->value,
+                Permission::WriteParcelApplications->value,
+            ],
             self::HrHead => [
                 Permission::ReadEmployees->value,
                 Permission::WriteEmployees->value,
@@ -74,10 +80,7 @@ enum Role: string
             self::Driver => [
                 Permission::ReadEmployees->value,
             ],
-            self::PostalPointManager => [
-                Permission::ReadEmployees->value,
-            ],
-            self::WarehouseManager => [
+            self::PostalPointManager, self::WarehouseManager => [
                 Permission::ReadEmployees->value,
                 Permission::ReadStorageCells->value,
                 Permission::WriteStorageCells->value,

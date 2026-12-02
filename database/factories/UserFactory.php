@@ -46,6 +46,13 @@ class UserFactory extends Factory
             ->has(Employee::factory()->state($employeeAttributes));
     }
 
+    public function routingManager(array $employeeAttributes = []): static
+    {
+        return $this
+            ->withRoles(Role::RoutingManager)
+            ->has(Employee::factory()->state($employeeAttributes));
+    }
+
     public function hrHead(array $employeeAttributes = []): static
     {
         return $this

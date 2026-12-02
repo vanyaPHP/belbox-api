@@ -8,6 +8,7 @@ enum ParcelStatus: string
 {
     // Initial Statuses from parcel application to parcel
     case Created = 'created';
+    case Rejected = 'rejected';
     case ReadyToAccept = 'ready_to_accept';
 
     // Start Point Statuses
@@ -26,6 +27,7 @@ enum ParcelStatus: string
     {
         return match ($this) {
             self::Created => 'Parcel created',
+            self::Rejected => 'Parcel has been rejected due to overload',
             self::ReadyToAccept => 'Parcel is ready-to-accept at start location',
 
             self::AcceptedAtStartPoint => 'Parcel is accepted at start location',

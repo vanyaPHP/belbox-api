@@ -26,4 +26,8 @@ enum Permission: string
     case WritePackageTariffs = 'write:package-tariffs';
     case ReadStorageCells = 'read:storage-cells';
     case WriteStorageCells = 'write:storage-cells';
+
+    // Routing
+    case ReadParcelApplications = 'read:parcel-applications';
+    case WriteParcelApplications = 'write:parcel-applications';
 }
