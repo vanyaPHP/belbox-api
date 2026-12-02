@@ -6,6 +6,7 @@ namespace App\Http\Controllers\V1\System;
 
 use App\Enums\CalculationType;
 use App\Enums\DeliveryType;
+use App\Enums\ServiceType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\System\CreateAdditionalChargeData;
 use App\Http\Requests\System\UpdateAdditionalChargeData;
@@ -39,6 +40,11 @@ class AdditionalChargeController extends Controller
         $calculationType = CalculationType::tryFrom($request->query('calculation_type', ''));
         if ($calculationType !== null) {
             $query->where('calculation_type', $calculationType);
+        }
+
+        $serviceType = ServiceType::tryFrom($request->query('service_type', ''));
+        if ($serviceType !== null) {
+            $query->where('service_type', $serviceType);
         }
 
         $activeOn = $request->date('active_on');

@@ -18,6 +18,7 @@ class AdditionalChargeResource extends JsonResource
         return [
             'id' => $this->id,
             'is_business' => $this->is_business,
+            'service_type' => $this->service_type->value,
             'name' => $this->name,
             'calculation_type' => $this->calculation_type->value,
             'delivery_type' => $this->delivery_type?->value,

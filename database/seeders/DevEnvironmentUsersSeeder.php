@@ -89,5 +89,27 @@ class DevEnvironmentUsersSeeder extends Seeder
                 'personal_email' => 'personal_driver_downline@gmail.com',
             ])
             ->create();
+
+        User::factory()
+            ->state([
+                'full_name' => 'Default Customer',
+                'email' => 'default_customer@gmail.com',
+                'password' => 'password',
+            ])
+            ->customer([
+                'phone_number' => '+375447772220'
+            ])
+            ->create();
+
+        User::factory()
+            ->state([
+                'full_name' => 'Business Customer',
+                'email' => 'business_customer@gmail.com',
+                'password' => 'password',
+            ])
+            ->businessCustomer([
+                'contact_phone_number' => '+375447777770'
+            ])
+            ->create();
     }
 }

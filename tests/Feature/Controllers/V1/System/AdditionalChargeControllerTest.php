@@ -6,6 +6,7 @@ namespace Tests\Feature\Controllers\V1\System;
 
 use App\Enums\CalculationType;
 use App\Enums\DeliveryType;
+use App\Enums\ServiceType;
 use App\Models\System\AdditionalCharge;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
@@ -25,6 +26,7 @@ class AdditionalChargeControllerTest extends TestCaseWithAuthorizedSystemAdmin
             'data' => ['*' => [
                 'id',
                 'is_business',
+                'service_type',
                 'name',
                 'calculation_type',
                 'delivery_type',
@@ -64,6 +66,16 @@ class AdditionalChargeControllerTest extends TestCaseWithAuthorizedSystemAdmin
         $this->getJson(route('api.v1.system.additional-charges.index', [
             'delivery_type' => DeliveryType::PointPoint->value,
         ]))->assertOk()->assertJsonCount(3, 'data');
+    }
+
+    public function test_it_filters_list_by_service_type(): void
+    {
+        AdditionalCharge::factory()->count(3)->create(['service_type' => ServiceType::OverStorage]);
+        AdditionalCharge::factory()->count(2)->create(['service_type' => ServiceType::Inventory]);
+
+        $this->getJson(route('api.v1.system.additional-charges.index', [
+            'service_type' => ServiceType::Inventory->value,
+        ]))->assertOk()->assertJsonCount(2, 'data');
     }
 
     public function test_it_searches_by_name_case_insensitively(): void
@@ -113,6 +125,7 @@ class AdditionalChargeControllerTest extends TestCaseWithAuthorizedSystemAdmin
     {
         $data = [
             'is_business' => false,
+            'service_type' => ServiceType::DeclaredValue->value,
             'name' => 'За объявленную ценность',
             'calculation_type' => CalculationType::PercentageFromDeclaredValue->value,
             'delivery_type' => null,
@@ -130,6 +143,7 @@ class AdditionalChargeControllerTest extends TestCaseWithAuthorizedSystemAdmin
     {
         $this->postJson(route('api.v1.system.additional-charges.store'), [
             'is_business' => true,
+            'service_type' => ServiceType::Inventory,
             'name' => 'Опись вложения',
             'calculation_type' => CalculationType::Fixed->value,
             'delivery_type' => DeliveryType::PointDoor->value,
@@ -143,6 +157,7 @@ class AdditionalChargeControllerTest extends TestCaseWithAuthorizedSystemAdmin
     {
         $this->postJson(route('api.v1.system.additional-charges.store'), [
             'is_business' => true,
+            'service_type' => ServiceType::Inventory->value,
             'name' => 'Опись вложения',
             'calculation_type' => CalculationType::Fixed->value,
             'percentage_value' => 10,
@@ -152,6 +167,7 @@ class AdditionalChargeControllerTest extends TestCaseWithAuthorizedSystemAdmin
 
         $this->postJson(route('api.v1.system.additional-charges.store'), [
             'is_business' => true,
+            'service_type' => ServiceType::Fragility->value,
             'name' => 'Хрупкое',
             'calculation_type' => CalculationType::PercentageFromBaseTariff->value,
             'price_cops' => 100,
@@ -224,6 +240,7 @@ class AdditionalChargeControllerTest extends TestCaseWithAuthorizedSystemAdmin
         AdditionalCharge::factory()->nonBusiness()->fixed()->state([
             'name' => 'Громоздкая посылка',
             'delivery_type' => DeliveryType::PointPoint,
+            'service_type' => ServiceType::Oversized,
             'percentage_value' => null,
             'price_cops' => 240,
             'available_from' => '2026-01-01',
@@ -233,6 +250,7 @@ class AdditionalChargeControllerTest extends TestCaseWithAuthorizedSystemAdmin
         $payload = [
             'is_business' => false,
             'name' => 'Громоздкая посылка',
+            'service_type' => ServiceType::Oversized,
             'calculation_type' => CalculationType::Fixed->value,
             'delivery_type' => DeliveryType::PointPoint->value,
             'price_cops' => 300,
@@ -256,8 +274,18 @@ class AdditionalChargeControllerTest extends TestCaseWithAuthorizedSystemAdmin
     public function test_it_rejects_update_that_creates_overlap(): void
     {
         $period = ['available_from' => '2026-01-01', 'available_to' => '2026-12-31'];
-        AdditionalCharge::factory()->nonBusiness()->state(['name' => 'Хрупкое', 'delivery_type' => null, ...$period])->create();
-        $other = AdditionalCharge::factory()->nonBusiness()->state(['name' => 'Опись', 'delivery_type' => null, ...$period])->create();
+        AdditionalCharge::factory()->nonBusiness()->state([
+            'name' => 'Хрупкое',
+            'delivery_type' => null,
+            'service_type' => ServiceType::Fragility->value,
+            ...$period
+        ])->create();
+        $other = AdditionalCharge::factory()->nonBusiness()->state([
+            'name' => 'Опись',
+            'delivery_type' => null,
+            'service_type' => ServiceType::Fragility->value,
+            ...$period
+        ])->create();
 
         $this->putJson(route('api.v1.system.additional-charges.update', ['id' => $other->id]), ['name' => 'Хрупкое'])
             ->assertJsonValidationErrors(['available_from']);

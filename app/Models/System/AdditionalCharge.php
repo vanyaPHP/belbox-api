@@ -6,6 +6,7 @@ namespace App\Models\System;
 
 use App\Enums\CalculationType;
 use App\Enums\DeliveryType;
+use App\Enums\ServiceType;
 use App\Models\Concerns\HasAvailabilityPeriod;
 use Database\Factories\System\AdditionalChargeFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,6 +18,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property string $id
  * @property bool $is_business
+ * @property ServiceType $service_type
  * @property string $name
  * @property CalculationType $calculation_type
  * @property DeliveryType|null $delivery_type
@@ -34,6 +36,7 @@ class AdditionalCharge extends Model
 
     protected $casts = [
         'is_business' => 'bool',
+        'service_type' => ServiceType::class,
         'calculation_type' => CalculationType::class,
         'delivery_type' => DeliveryType::class,
         'available_from' => 'date',

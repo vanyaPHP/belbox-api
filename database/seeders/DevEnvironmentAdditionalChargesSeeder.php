@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use App\Enums\CalculationType;
 use App\Enums\DeliveryType;
+use App\Enums\ServiceType;
 use App\Models\System\AdditionalCharge;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -32,6 +33,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->nonBusiness()
             ->state([
+                'service_type' => ServiceType::DeclaredValue,
                 'name' => 'За объявленную ценность посылки',
                 'calculation_type' => CalculationType::PercentageFromDeclaredValue,
                 'delivery_type' => null,
@@ -45,6 +47,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->nonBusiness()
             ->state([
+                'service_type' => ServiceType::Fragility,
                 'name' => 'За пересылку посылки с отметкой «Хрупкое»',
                 'calculation_type' => CalculationType::PercentageFromBaseTariff,
                 'delivery_type' => null,
@@ -59,6 +62,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
             ->nonBusiness()
             ->pointPoint()
             ->state([
+                'service_type' => ServiceType::Oversized,
                 'name' => 'За пересылку громоздкой посылки',
                 'calculation_type' => CalculationType::Fixed,
                 'percentage_value' => null,
@@ -71,6 +75,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
             ->nonBusiness()
             ->pointDoor()
             ->state([
+                'service_type' => ServiceType::Oversized,
                 'name' => 'За пересылку громоздкой посылки',
                 'calculation_type' => CalculationType::Fixed,
                 'percentage_value' => null,
@@ -83,6 +88,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->nonBusiness()
             ->state([
+                'service_type' => ServiceType::Inventory,
                 'name' => 'За пересылку посылки с описью вложения',
                 'calculation_type' => CalculationType::Fixed,
                 'delivery_type' => null,
@@ -96,6 +102,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->nonBusiness()
             ->state([
+                'service_type' => ServiceType::CompletenessCheck,
                 'name' => 'Проверка комплектности при выдаче посылки',
                 'calculation_type' => CalculationType::Fixed,
                 'delivery_type' => null,
@@ -109,6 +116,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->nonBusiness()
             ->state([
+                'service_type' => ServiceType::CashOnDelivery,
                 'name' => 'Пересылка почтового денежного перевода наложенного платежа',
                 'calculation_type' => CalculationType::PercentageFromCashOnDeliveryValue,
                 'delivery_type' => null,
@@ -122,6 +130,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->nonBusiness()
             ->state([
+                'service_type' => ServiceType::OverStorage,
                 'name' => 'Хранение регистрируемого почтового отправления (в т.ч. поступившего на возврат отправителю) свыше 7 календарных дней',
                 'calculation_type' => CalculationType::Fixed,
                 'delivery_type' => null,
@@ -138,6 +147,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->business()
             ->state([
+                'service_type' => ServiceType::DeclaredValue,
                 'name' => 'За объявленную ценность посылки',
                 'calculation_type' => CalculationType::PercentageFromDeclaredValue,
                 'delivery_type' => null,
@@ -151,6 +161,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->business()
             ->state([
+                'service_type' => ServiceType::Fragility,
                 'name' => 'За пересылку посылки с отметкой «Хрупкое»',
                 'calculation_type' => CalculationType::PercentageFromBaseTariff,
                 'delivery_type' => null,
@@ -164,6 +175,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->business()
             ->state([
+                'service_type' => ServiceType::Inventory,
                 'name' => 'За пересылку посылки с отметкой «Опись»',
                 'calculation_type' => CalculationType::Fixed,
                 'delivery_type' => null,
@@ -177,6 +189,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->business()
             ->state([
+                'service_type' => ServiceType::CompletenessCheck,
                 'name' => 'Проверка комплектности при выдаче посылки',
                 'calculation_type' => CalculationType::Fixed,
                 'delivery_type' => null,
@@ -190,6 +203,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->business()
             ->state([
+                'service_type' => ServiceType::CompletenessCheck,
                 'name' => 'Примерка вложения при выдаче посылки',
                 'calculation_type' => CalculationType::PercentageFromDeclaredValue,
                 'delivery_type' => null,
@@ -203,19 +217,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->business()
             ->state([
-                'name' => 'Частичный выкуп при выдаче посылки',
-                'calculation_type' => CalculationType::Fixed,
-                'delivery_type' => null,
-                'percentage_value' => null,
-                'price_cops' => 50,
-                'available_from' => $this->availableFrom,
-                'available_to' => $this->availableTo,
-            ])
-            ->create();
-
-        AdditionalCharge::factory()
-            ->business()
-            ->state([
+                'service_type' => ServiceType::Oversized,
                 'name' => 'За пересылку громоздкой посылки',
                 'calculation_type' => CalculationType::Fixed,
                 'delivery_type' => DeliveryType::PointPoint,
@@ -228,6 +230,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->business()
             ->state([
+                'service_type' => ServiceType::Oversized,
                 'name' => 'За пересылку громоздкой посылки',
                 'calculation_type' => CalculationType::Fixed,
                 'delivery_type' => DeliveryType::PointDoor,
@@ -241,6 +244,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->business()
             ->state([
+                'service_type' => ServiceType::CashOnDelivery,
                 'name' => 'Пересылка почтового денежного перевода наложенного платежа',
                 'calculation_type' => CalculationType::PercentageFromCashOnDeliveryValue,
                 'delivery_type' => null,
@@ -254,6 +258,7 @@ class DevEnvironmentAdditionalChargesSeeder extends Seeder
         AdditionalCharge::factory()
             ->business()
             ->state([
+                'service_type' => ServiceType::OverStorage,
                 'name' => 'Хранение регистрируемого почтового отправления (в т.ч. поступившего на возврат отправителю) свыше 7 календарных дней',
                 'calculation_type' => CalculationType::Fixed,
                 'delivery_type' => null,

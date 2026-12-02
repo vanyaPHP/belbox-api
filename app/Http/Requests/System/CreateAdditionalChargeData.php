@@ -6,6 +6,7 @@ namespace App\Http\Requests\System;
 
 use App\Enums\CalculationType;
 use App\Enums\DeliveryType;
+use App\Enums\ServiceType;
 use App\Http\Requests\Concerns\ChecksPeriodOverlap;
 use App\Models\System\AdditionalCharge;
 use Illuminate\Foundation\Http\FormRequest;
@@ -25,6 +26,7 @@ class CreateAdditionalChargeData extends FormRequest
     {
         return [
             'is_business' => ['required', 'boolean'],
+            'service_type' => ['required', Rule::enum(ServiceType::class)],
             'name' => ['required', 'string'],
             'calculation_type' => ['required', Rule::enum(CalculationType::class)],
             'delivery_type' => ['nullable', Rule::enum(DeliveryType::class)],
@@ -56,6 +58,7 @@ class CreateAdditionalChargeData extends FormRequest
                 AdditionalCharge::query()
                     ->where('is_business', $this->boolean('is_business'))
                     ->where('name', $this->input('name'))
+                    ->where('service_type', ServiceType::from($this->input('service_type')))
                     ->competingForDeliveryType($this->input('delivery_type')),
                 $this->input('available_from'),
                 $this->input('available_to'),

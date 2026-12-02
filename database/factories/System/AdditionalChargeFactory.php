@@ -6,6 +6,7 @@ namespace Database\Factories\System;
 
 use App\Enums\CalculationType;
 use App\Enums\DeliveryType;
+use App\Enums\ServiceType;
 use App\Models\System\AdditionalCharge;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -24,6 +25,7 @@ class AdditionalChargeFactory extends Factory
 
         return [
             'is_business' => fake()->boolean(),
+            'service_type' => fake()->randomElement(ServiceType::cases()),
             'name' => fake()->domainWord(),
             'calculation_type' => $calculationType,
             'delivery_type' => fake()->randomElement(DeliveryType::cases()),

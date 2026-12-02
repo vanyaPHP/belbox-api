@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('additional_charges', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->boolean('is_business');
+            $table->string('service_type');
             $table->string('name');
             $table->string('calculation_type');
             $table->string('delivery_type')->nullable();
