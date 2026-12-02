@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Enums\Identity\Role;
+use App\Models\BusinessCustomer;
+use App\Models\Customer;
 use App\Models\HR\Employee;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -63,5 +65,15 @@ class UserFactory extends Factory
         return $this
             ->withRoles(Role::Driver)
             ->has(Employee::factory()->state($employeeAttributes));
+    }
+
+    public function customer(array $customerAttributes = []): static
+    {
+        return $this->has(Customer::factory()->state($customerAttributes));
+    }
+
+    public function businessCustomer(array $businessCustomerAttributes = []): static
+    {
+        return $this->has(BusinessCustomer::factory()->state($businessCustomerAttributes));
     }
 }

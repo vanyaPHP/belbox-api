@@ -30,6 +30,8 @@ use Laravel\Sanctum\HasApiTokens;
  *
  * @property-read Collection<int, UserRole> $roles
  * @property-read Employee $employee
+ * @property-read Customer $customer
+ * @property-read BusinessCustomer $businessCustomer
  */
 class User extends Authenticatable
 {
@@ -95,5 +97,15 @@ class User extends Authenticatable
     public function employee(): HasOne
     {
         return $this->hasOne(Employee::class, 'user_id');
+    }
+
+    public function customer(): HasOne
+    {
+        return $this->hasOne(Customer::class, 'user_id');
+    }
+
+    public function businessCustomer(): HasOne
+    {
+        return $this->hasOne(BusinessCustomer::class, 'user_id');
     }
 }

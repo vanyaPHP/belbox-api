@@ -1,7 +1,15 @@
 <?php
 
 use App\Http\Controllers\V1\Identity\AuthController;
+use App\Http\Controllers\V1\ProfileController;
 use Illuminate\Support\Facades\Route;
+
+Route::controller(ProfileController::class)
+    ->group(function () {
+        Route::post('/login', 'login')->name('login');
+        Route::post('/register', 'register')->name('register');
+        Route::get('/me', 'me')->name('me');
+    });
 
 Route::prefix('/auth')->name('auth.')->group(function () {
     Route::controller(AuthController::class)->group(function () {
