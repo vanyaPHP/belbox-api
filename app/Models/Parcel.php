@@ -34,7 +34,9 @@ use Illuminate\Support\Carbon;
  * @property int $height_sm
  * @property DeliveryType $delivery_type
  * @property string|null $start_location_id
+ * @property string|null $current_location_id
  * @property string|null $finish_location_id
+ * @property string|null $current_cell_id
  * @property string|null $city
  * @property string|null $street
  * @property string|null $house_number
@@ -52,6 +54,7 @@ use Illuminate\Support\Carbon;
  * @property-read Parcel|null $original
  * @property-read User|null $sender
  * @property-read Location|null $startLocation
+ * @property-read Location|null $currentLocation
  * @property-read Location|null $finishLocation
  * @property-read Collection<int, ParcelStatusHistory> $history
  */
@@ -84,6 +87,11 @@ class Parcel extends Model
     public function startLocation(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'start_location_id');
+    }
+
+    public function currentLocation(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'current_location_id');
     }
 
     public function finishLocation(): BelongsTo

@@ -26,6 +26,10 @@ class LocationFactory extends Factory
             'street' => fake()->streetName(),
             'house_number' => fake()->buildingNumber(),
             'housing_number' => fake()->numberBetween(1, 20),
+            'metadata' => [
+                'max_capacity' => 100,
+                'max_weight' => 30,
+            ],
         ];
     }
 

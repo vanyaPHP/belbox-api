@@ -141,6 +141,10 @@ class LocationControllerTest extends TestCaseWithAuthorizedSystemAdmin
             'city' => 'Гомель',
             'street' => 'ул. Кирова',
             'house_number' => 12,
+            'metadata' => [
+                'max_capacity' => 100,
+                'max_weight' => 30,
+            ],
         ]));
         $response->assertCreated();
         $response->assertJson([

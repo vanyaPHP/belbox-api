@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string $street
  * @property int $house_number
  * @property int|null $housing_number
+ * @property array $metadata
  * @property-read Carbon $created_at
  * @property-read Carbon $updated_at
  */
@@ -32,5 +33,6 @@ class Location extends Model
     protected $casts = [
         'status' => LocationStatus::class,
         'type' => LocationType::class,
+        'metadata' => 'array',
     ];
 }

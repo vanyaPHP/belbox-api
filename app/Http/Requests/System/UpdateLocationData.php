@@ -26,6 +26,9 @@ class UpdateLocationData extends FormRequest
             'street' => ['nullable', 'string', 'max:255'],
             'house_number' => ['nullable', 'integer', 'between:1,65535'],
             'housing_number' => ['nullable', 'integer', 'between:1,255'],
+            'metadata' => ['nullable', 'array'],
+            'metadata.max_capacity' => ['nullable', 'integer', 'between:1,10000'],
+            'metadata.max_weight' => ['nullable', 'integer', 'between:1,50'],
         ];
     }
 }

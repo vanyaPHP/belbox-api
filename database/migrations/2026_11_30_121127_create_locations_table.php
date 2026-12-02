@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('street');
             $table->unsignedSmallInteger('house_number');
             $table->unsignedTinyInteger('housing_number')->nullable();
+            $table->jsonb('metadata');
             $table->timestamps();
         });
     }

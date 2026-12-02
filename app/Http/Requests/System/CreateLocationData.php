@@ -24,6 +24,9 @@ class CreateLocationData extends FormRequest
             'street' => ['required', 'string', 'max:255'],
             'house_number' => ['required', 'integer', 'between:1,65535'],
             'housing_number' => ['nullable', 'integer', 'between:1,255'],
+            'metadata' => ['required', 'array'],
+            'metadata.max_capacity' => ['required', 'integer', 'between:1,10000'],
+            'metadata.max_weight' => ['required', 'integer', 'between:1,50'],
         ];
     }
 }

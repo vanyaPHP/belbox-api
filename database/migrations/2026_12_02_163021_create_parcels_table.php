@@ -35,9 +35,14 @@ return new class extends Migration
             $table->foreignUuid('start_location_id')->nullable()
                 ->constrained('locations')
                 ->nullOnDelete();
+            $table->foreignUuid('current_location_id')->nullable()
+                ->constrained('locations')
+                ->nullOnDelete();
             $table->foreignUuid('finish_location_id')->nullable()
                 ->constrained('locations')
                 ->nullOnDelete();
+            $table->uuid('current_cell_id')->nullable()->index();
+
             $table->string('city')->nullable();
             $table->string('street')->nullable();
             $table->unsignedSmallInteger('house_number')->nullable();
