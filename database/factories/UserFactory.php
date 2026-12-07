@@ -90,11 +90,15 @@ class UserFactory extends Factory
 
     public function customer(array $customerAttributes = []): static
     {
-        return $this->has(Customer::factory()->state($customerAttributes));
+        return $this
+            ->withRoles(Role::Customer)
+            ->has(Customer::factory()->state($customerAttributes));
     }
 
     public function businessCustomer(array $businessCustomerAttributes = []): static
     {
-        return $this->has(BusinessCustomer::factory()->state($businessCustomerAttributes));
+        return $this
+            ->withRoles(Role::Customer)
+            ->has(BusinessCustomer::factory()->state($businessCustomerAttributes));
     }
 }

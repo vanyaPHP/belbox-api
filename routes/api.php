@@ -1,14 +1,27 @@
 <?php
 
 use App\Http\Controllers\V1\Identity\AuthController;
+use App\Http\Controllers\V1\ParcelController;
 use App\Http\Controllers\V1\ProfileController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/healthcheck', fn () => response()->json([
+    'status' => 'success',
+    'message' => 'App is running',
+]));
 
 Route::controller(ProfileController::class)
     ->group(function () {
         Route::post('/login', 'login')->name('login');
         Route::post('/register', 'register')->name('register');
         Route::get('/me', 'me')->name('me');
+    });
+
+Route::prefix('/parcels')
+    ->name('parcels.')
+    ->controller(ParcelController::class)->group(function () {
+        Route::post('/calculate-price', 'calculatePrice')->name('calculate-price');
+        Route::middleware(['auth:sanctum'])->post('/', 'store')->name('store');
     });
 
 Route::prefix('/auth')->name('auth.')->group(function () {

@@ -11,5 +11,4 @@ enum CalculationType: string
     case PercentageFromDeclaredValue = 'percentage_from_declared_value';
     case PercentageFromCashOnDeliveryValue = 'percentage_from_cash_on_delivery_value';
     case Fixed = 'fixed';
-
 }
