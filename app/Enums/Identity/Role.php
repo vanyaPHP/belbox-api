@@ -58,9 +58,11 @@ enum Role: string
                 Permission::WriteStorageCells->value,
             ],
             self::RoutingManager => [
-                Permission::ReadEmployees->value,
                 Permission::ReadParcelApplications->value,
                 Permission::WriteParcelApplications->value,
+                Permission::ReadAvailability->value,
+                Permission::ReadRoutingLists->value,
+                Permission::WriteRoutingLists->value,
             ],
             self::HrHead => [
                 Permission::ReadEmployees->value,

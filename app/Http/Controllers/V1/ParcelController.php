@@ -46,6 +46,7 @@ class ParcelController extends Controller
 
         $parcel = Parcel::query()->create([
             ...$data,
+            'tracking_number' => Parcel::generateTrackingNumber(),
             'status' => ParcelStatus::Created,
             'sender_id' => auth()->user()->id,
         ])->load(['startLocation', 'currentLocation', 'finishLocation']);

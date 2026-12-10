@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\DeliveryType;
 use App\Enums\ParcelStatus;
 use App\Enums\PayerType;
+use App\Models\Routing\RoutingListStopItem;
 use App\Models\System\Location;
 use App\Models\System\StorageCell;
 use App\Observers\ParcelObserver;
@@ -20,11 +21,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property string $id
  * @property string|null $original_id
  * @property ParcelStatus $status
+ * @property string $tracking_number
  * @property string|null $sender_id
  * @property string $receiver_full_name
  * @property string $receiver_phone_number
@@ -59,6 +62,7 @@ use Illuminate\Support\Carbon;
  * @property-read Location|null $finishLocation
  * @property-read StorageCell|null $currentSell
  * @property-read Collection<int, ParcelStatusHistory> $history
+ * @property-read Collection<int, RoutingListStopItem> $routingListStopItems
  */
 #[ObservedBy(ParcelObserver::class)]
 class Parcel extends Model
@@ -109,5 +113,24 @@ class Parcel extends Model
     public function history(): HasMany
     {
         return $this->hasMany(ParcelStatusHistory::class, 'parcel_id');
+    }
+
+    public function routingListStopItems(): HasMany
+    {
+        return $this->hasMany(RoutingListStopItem::class);
+    }
+
+    public static function generateTrackingNumber(string $prefix = 'BBX', int $randomLength = 10): string
+    {
+        do {
+            $trackingNumber = sprintf(
+                '%s-%s-%s',
+                strtoupper($prefix),
+                now()->format('ymd'),
+                strtoupper(Str::random($randomLength)),
+            );
+        } while (static::where('tracking_number', $trackingNumber)->exists());
+
+        return $trackingNumber;
     }
 }

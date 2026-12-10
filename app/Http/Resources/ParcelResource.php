@@ -20,6 +20,7 @@ class ParcelResource extends JsonResource
             'id' => $this->id,
             'original_id' => $this->original_id,
             'status' => $this->status->value,
+            'tracking_number' => $this->tracking_number,
             'receiver_full_name' => $this->receiver_full_name,
             'receiver_phone_number' => $this->receiver_phone_number,
             'receiver_email' => $this->receiver_email,

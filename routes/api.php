@@ -24,6 +24,8 @@ Route::prefix('/parcels')
         Route::middleware(['auth:sanctum'])->post('/', 'store')->name('store');
     });
 
+// ------------------------------ SYSTEM ROUTE GROUPS DEFINITIONS ---------------------------------------
+
 Route::prefix('/auth')->name('auth.')->group(function () {
     Route::controller(AuthController::class)->group(function () {
         Route::post('/login', 'login')->middleware('throttle:login')->name('login');

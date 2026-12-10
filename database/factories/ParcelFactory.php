@@ -24,6 +24,7 @@ class ParcelFactory extends Factory
         return [
             'original_id' => null,
             'status' => ParcelStatus::Created,
+            'tracking_number' => Parcel::generateTrackingNumber(),
             'sender_id' => User::factory()->customer(),
             'receiver_full_name' => fake()->name(),
             'receiver_phone_number' => '+375'

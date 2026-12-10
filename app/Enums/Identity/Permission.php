@@ -30,4 +30,7 @@ enum Permission: string
     // Routing
     case ReadParcelApplications = 'read:parcel-applications';
     case WriteParcelApplications = 'write:parcel-applications';
+    case ReadAvailability = 'read:availability';
+    case ReadRoutingLists = 'read:routing-lists';
+    case WriteRoutingLists = 'write:routing-lists';
 }

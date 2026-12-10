@@ -17,6 +17,7 @@ return new class extends Migration
                 ->constrained('parcels')
                 ->nullOnDelete();
             $table->string('status');
+            $table->string('tracking_number')->unique();
 
             $table->foreignUuid('sender_id')->nullable()
                 ->constrained('users')

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\HR;
 
 use App\Enums\HR\EmployeeStatus;
+use App\Models\Routing\RoutingList;
 use App\Models\User;
 use Database\Factories\HR\EmployeeFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -39,8 +40,9 @@ use Illuminate\Support\Carbon;
  * @property-read Employee|null $head
  * @property-read Collection<int, Employee> $headedEmployees
  * @property-read Employee|null $manager
- * @property-read Collection<int, Employee< $managedEmployees
+ * @property-read Collection<int, Employee> $managedEmployees
  * @property-read Collection<int, EmployeeDocument> $documents
+ * @property-read Collection<int, RoutingList> $routingLists
  */
 class Employee extends Model
 {
@@ -83,6 +85,11 @@ class Employee extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(EmployeeDocument::class, 'employee_id');
+    }
+
+    public function routingLists(): HasMany
+    {
+        return $this->hasMany(RoutingList::class, 'assigned_driver');
     }
 
     public function getUplineQuery(string $column = 'head_id'): Builder
