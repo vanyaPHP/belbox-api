@@ -47,3 +47,11 @@ Route::prefix('/system')
 Route::prefix('/routing')
     ->name('routing.')
     ->group(base_path('routes/routing.php'));
+
+Route::prefix('/postal-point')
+    ->name('postal-point.')
+    ->group(base_path('routes/postal-point.php'));
+
+Route::prefix('/warehouse')
+    ->name('warehouse.')
+    ->group(base_path('routes/warehouse.php'));

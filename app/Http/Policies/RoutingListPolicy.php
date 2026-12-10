@@ -15,8 +15,7 @@ final readonly class RoutingListPolicy
 
     public static function canView(RoutingList $routingList): bool
     {
-        return self::canListAll()
-            || $routingList->assigned_driver == auth()->user()->employee->id;
+        return self::canListAll();
     }
 
     public static function canCreate(): bool

@@ -30,7 +30,10 @@ use Illuminate\Support\Carbon;
  * @property Carbon $birth_date
  * @property string $address
  * @property string|null $iban
- * @property array $metadata
+ * @property array $metadata{
+ *      location_id?: string|null,
+ *      vehicle_id?: string|null
+ * }
  * @property Carbon|null $end_date
  * @property-read Carbon $created_at
  * @property-read Carbon $updated_at

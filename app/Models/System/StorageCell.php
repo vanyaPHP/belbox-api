@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string $code
  * @property StorageCellType $type
  * @property int $max_parcels
- * @property bool $is_active
+ * @property bool $is_active // when set to true means no parcel is assigned 
  * @property-read Carbon $created_at
  * @property-read Carbon $updated_at
  *

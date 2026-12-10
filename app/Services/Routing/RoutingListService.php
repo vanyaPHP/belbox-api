@@ -87,7 +87,7 @@ final readonly class RoutingListService
         $stopsToInsert = [];
         $stopItemsToInsert = [];
 
-        foreach($stops as $index => $stopData) {
+        foreach ($stops as $index => $stopData) {
             $stopId = Str::uuid()->toString();
 
             $stopsToInsert []= [
@@ -101,7 +101,7 @@ final readonly class RoutingListService
                 'updated_at' => $now,
             ];
 
-            foreach($stopData['shipment_parcels'] ?? [] as $parcelId) {
+            foreach ($stopData['shipment_parcels'] ?? [] as $parcelId) {
                 $stopItemsToInsert []= [
                     'id' => Str::uuid()->toString(),
                     'routing_list_stop_id' => $stopId,
@@ -114,7 +114,7 @@ final readonly class RoutingListService
                 ];
             }
 
-            foreach($stopData['acceptance_parcels'] ?? [] as $parcelId) {
+            foreach ($stopData['acceptance_parcels'] ?? [] as $parcelId) {
                 $stopItemsToInsert []= [
                     'id' => Str::uuid()->toString(),
                     'routing_list_stop_id' => $stopId,

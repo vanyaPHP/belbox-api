@@ -20,10 +20,10 @@ class RoutingListController extends Controller
     public function index()
     {
         $query = RoutingList::query()->with(['stops.items']);
-
-        if (! RoutingListPolicy::canListAll()) { // Driver
-            $query->where('assigned_driver', auth()->user()->employee->id)
-                ->whereNot('status', RoutingListStatus::Completed);
+        if (! RoutingListPolicy::canListAll()) {
+            return response()->json([
+                'error' => 'You are not allowed to view routing lists.',
+            ], 403);
         }
 
         return RoutingListResource::collection($query->paginate(15));
@@ -40,7 +40,7 @@ class RoutingListController extends Controller
 
         if (! RoutingListPolicy::canView($routingList)) {
             return response()->json([
-                'error' => 'You are not allowed to view this routing list',
+                'error' => 'You are not allowed to view this routing list.',
             ], 403);
         }
 
@@ -51,7 +51,7 @@ class RoutingListController extends Controller
     {
         if (! RoutingListPolicy::canCreate()) {
             return response()->json([
-                'error' => 'You are not allowed to create routing lists',
+                'error' => 'You are not allowed to create routing lists.',
             ], 403);
         }
 
@@ -76,7 +76,7 @@ class RoutingListController extends Controller
 
         if (! RoutingListPolicy::canUpdate($routingList)) {
             return response()->json([
-                'error' => 'You are not allowed to update this routing list',
+                'error' => 'You are not allowed to update this routing list.',
             ], 403);
         }
 
@@ -100,7 +100,7 @@ class RoutingListController extends Controller
 
         if (! RoutingListPolicy::canDelete($routingList)) {
             return response()->json([
-                'error' => 'You are not allowed to delete this routing list',
+                'error' => 'You are not allowed to delete this routing list.',
             ], 403);
         }
 

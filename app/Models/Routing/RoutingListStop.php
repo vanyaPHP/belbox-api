@@ -54,13 +54,13 @@ class RoutingListStop extends Model
 
     public function shipmentItems(): HasMany
     {
-        return $this->hasMany(RoutingListStopItem::class, 'routing_list_stop_id')
+        return $this->items()
             ->where('action', RoutingListStopItemAction::Shipment);
     }
 
     public function acceptanceItems(): HasMany
     {
-        return $this->hasMany(RoutingListStopItem::class, 'routing_list_stop_id')
+        return $this->items()
             ->where('action', RoutingListStopItemAction::Acceptance);
     }
 }

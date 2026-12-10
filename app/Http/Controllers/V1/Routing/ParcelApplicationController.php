@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\V1\Routing;
 
+use App\Enums\DeliveryType;
 use App\Enums\ParcelStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Routing\ParcelApplicationResource;
@@ -52,7 +53,18 @@ class ParcelApplicationController extends Controller
             ], 404);
         }
 
-        $parcel->update(['status' => ParcelStatus::ReadyToAccept]);
+        if ($parcel->delivery_type === DeliveryType::PointDoor
+                && ! request()->has('finish_location_id')
+        ) {
+            return response()->json([
+                'error' => 'You must set finish location for point_door parcel deliveries.',
+            ], 400);
+        }
+        
+        $parcel->update([
+            'status' => ParcelStatus::ReadyToAccept,
+            'finish_location_id' => request()->input('finish_location_id'),
+        ]);
 
         return response()->noContent();
     }
