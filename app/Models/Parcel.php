@@ -11,6 +11,7 @@ use App\Models\Routing\RoutingListStopItem;
 use App\Models\System\Location;
 use App\Models\System\StorageCell;
 use App\Observers\ParcelObserver;
+use App\Models\Concerns\InteractsWithPayments;
 use Database\Factories\ParcelFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Collection;
@@ -63,12 +64,13 @@ use Illuminate\Support\Str;
  * @property-read StorageCell|null $currentSell
  * @property-read Collection<int, ParcelStatusHistory> $history
  * @property-read Collection<int, RoutingListStopItem> $routingListStopItems
+ * @property-read Collection<int, Payment> $payments
  */
 #[ObservedBy(ParcelObserver::class)]
 class Parcel extends Model
 {
     /** @use HasFactory<ParcelFactory> */
-    use HasUuids, SoftDeletes, HasFactory;
+    use HasUuids, SoftDeletes, HasFactory, InteractsWithPayments;
 
     protected $casts = [
         'status' => ParcelStatus::class,
@@ -118,6 +120,11 @@ class Parcel extends Model
     public function routingListStopItems(): HasMany
     {
         return $this->hasMany(RoutingListStopItem::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
     }
 
     public static function generateTrackingNumber(string $prefix = 'BBX', int $randomLength = 10): string

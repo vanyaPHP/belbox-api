@@ -26,7 +26,10 @@ final readonly class ParcelStatusResolutionService
         }
 
         $this->storageCellService->clear($parcel->current_cell_id);
-        $parcel->update(['current_cell_id' => null]);
+        $parcel->update([
+            'current_location_id' => null,
+            'current_cell_id' => null
+        ]);
         $this->parcelStatusTransitionService->transit(
             $parcel->status,
             $this->resolveStatusForShippedParcel($parcel, $stop),
@@ -41,6 +44,10 @@ final readonly class ParcelStatusResolutionService
         }
 
         $this->storageCellService->occupy($cellId);
+        $parcel->update([
+            'current_location_id' => $stop->location_id,
+            'current_cell_id' => $cellId,            
+        ]);
         $this->parcelStatusTransitionService->transit(
             $parcel->status,
             $this->resolveStatusForAcceptedParcel($parcel, $stop),

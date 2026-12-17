@@ -33,4 +33,8 @@ enum Permission: string
     case ReadAvailability = 'read:availability';
     case ReadRoutingLists = 'read:routing-lists';
     case WriteRoutingLists = 'write:routing-lists';
+
+    // Shared
+    case ReadParcels = 'read:parcels';
+    case WriteParcels = 'write:parcels';
 }

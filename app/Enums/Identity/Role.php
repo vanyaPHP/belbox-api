@@ -82,7 +82,14 @@ enum Role: string
             self::Driver => [
                 Permission::ReadEmployees->value,
             ],
-            self::PostalPointManager, self::WarehouseManager => [
+            self::PostalPointManager => [
+                Permission::ReadEmployees->value,
+                Permission::ReadStorageCells->value,
+                Permission::WriteStorageCells->value,
+                Permission::ReadParcels->value,
+                Permission::WriteParcels->value,
+            ],
+            self::WarehouseManager => [
                 Permission::ReadEmployees->value,
                 Permission::ReadStorageCells->value,
                 Permission::WriteStorageCells->value,

@@ -42,8 +42,8 @@ class ParcelResource extends JsonResource
             'services' => $this->services,
             'accepted_at' => $this->accepted_at?->format('Y-m-d H:i:s'),
             'issued_at' => $this->issued_at?->format('Y-m-d H:i:s'),
-            'created_at' => $this->created_at?->format('Y-m-d'),
-            'updated_at' => $this->updated_at?->format('Y-m-d'),
+            'created_at' => $this->created_at->format('Y-m-d'),
+            'updated_at' => $this->updated_at->format('Y-m-d'),
         ];
     }
 }

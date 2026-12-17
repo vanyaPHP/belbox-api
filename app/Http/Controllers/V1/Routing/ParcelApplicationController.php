@@ -11,9 +11,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Routing\ParcelApplicationResource;
 use App\Models\Parcel;
 use App\Services\Routing\LocationLoadService;
+use App\Services\Shared\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ParcelApplicationController extends Controller
 {
@@ -60,13 +63,28 @@ class ParcelApplicationController extends Controller
                 'error' => 'You must set finish location for point_door parcel deliveries.',
             ], 400);
         }
-        
-        $parcel->update([
-            'status' => ParcelStatus::ReadyToAccept,
-            'finish_location_id' => request()->input('finish_location_id'),
-        ]);
 
-        return response()->noContent();
+        try {
+            DB::transaction(function () use ($parcel): void {
+                $parcel->update([
+                    'status' => ParcelStatus::ReadyToAccept,
+                    'finish_location_id' => request()->input('finish_location_id'),
+                ]);
+
+                app(PaymentService::class)->initializeParcelPayments($parcel);
+            });
+
+            return response()->noContent();
+        } catch (\Throwable $e) {
+            Log::error('Failed to approve parcel application and initialize payments.', [
+                'parcel_id' => $parcel->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'error' => 'Failed to approve parcel application and initialize payments. Try again later.',
+            ], 500);
+        }
     }
 
     public function reject(string $id): JsonResponse|Response

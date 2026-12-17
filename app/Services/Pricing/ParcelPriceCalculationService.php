@@ -15,6 +15,18 @@ use App\Services\Pricing\DTO\CalculateParcelPriceDTO;
 
 final readonly class ParcelPriceCalculationService
 {
+    /**
+     * @return array{
+     *      basic_tariff_price_cops: int,
+     *      services: array<int, array{
+     *          array{
+     *              service: string,
+     *              price_cops: int,
+     *          }
+     *      }>,
+     *      total_price: int,
+     * }
+     */
     public function calculate(CalculateParcelPriceDTO $parcelPriceDTO): array
     {
         $fullTariffCalculationDTOs = [];

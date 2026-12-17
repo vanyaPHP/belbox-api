@@ -7,6 +7,8 @@ namespace App\Services\Pricing\DTO;
 use App\Enums\DeliveryType;
 use App\Enums\ServiceType;
 use App\Http\Requests\CalculatePriceRequest;
+use App\Models\BusinessCustomer;
+use App\Models\Parcel;
 use App\Models\System\AdditionalCharge;
 use App\Models\System\Tariff;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +33,45 @@ final readonly class CalculateParcelPriceDTO
         $basicTariff = self::getBasicTariff(
             $isBusiness,
             $request->integer('weight_grams'),
+            $deliveryType,
+        );
+        if (!$basicTariff) {
+            return "No basic tariff found for requested parameters";
+        }
+
+        foreach ($services as $service) {
+            $additionalCharge = self::getAdditionalCharge(
+                $isBusiness,
+                ServiceType::from($service['type']),
+                $deliveryType,
+            );
+            if (!$additionalCharge) {
+                return "No additional charge tariff found for requested service: " . $service['type'];
+            }
+
+            $service['metadata'] = array_key_exists('metadata', $service) ? $service['metadata'] : [];
+            $additionalCharges []= new AdditionalChargeDTO(
+                $additionalCharge,
+                $service,
+            );
+        }
+
+        return new self(
+            $basicTariff,
+            $additionalCharges,
+        );
+    }
+
+    public static function fromParcel(Parcel $parcel): CalculateParcelPriceDTO|string
+    {
+        $isBusiness = $parcel->sender->businessCustomer instanceof BusinessCustomer;
+        $deliveryType = $parcel->delivery_type;
+        $services = $parcel->services;
+        $additionalCharges = [];
+
+        $basicTariff = self::getBasicTariff(
+            $isBusiness,
+            $parcel->weight_grams,
             $deliveryType,
         );
         if (!$basicTariff) {
